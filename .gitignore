@@ -1,0 +1,55 @@
+# Compiled
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+.project
+.classpath
+.settings/
+.factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+application-local.yml
+application-prod.yml
+
+# Logs
+logs/
+*.log
+
+# Maven
+.mvn/wrapper/maven-wrapper.jar
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+
+# Test / coverage
+.coverage
+htmlcov/
+.nyc_output/
+
+# Node (if frontend later)
+node_modules/
+dist/
+build/
+
+# Docker
+*.log
