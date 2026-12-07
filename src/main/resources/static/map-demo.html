@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mali Zangu — Portfolio Map Demo</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root { --navy: #16324F; --green: #2F6B4F; --sand: #D8C3A5; --bg: #F5F3EE; --slate: #64748B; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--navy); }
+    header { background: var(--navy); color: #fff; padding: 0.85rem 1.25rem; display: flex; justify-content: space-between; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header span { color: var(--sand); font-size: 0.85rem; }
+    .panel { display: grid; grid-template-columns: 320px 1fr; height: calc(100vh - 52px); }
+    aside { background: #fff; border-right: 1px solid #e5e2db; padding: 1rem; }
+    input { width: 100%; padding: 0.5rem; margin-bottom: 0.75rem; border: 1px solid #d1cdc4; border-radius: 6px; }
+    button { width: 100%; background: var(--navy); color: #fff; border: none; border-radius: 6px; padding: 0.6rem; font-weight: 600; cursor: pointer; margin-bottom: 0.5rem; }
+    button.secondary { background: var(--green); }
+    #map { height: 100%; width: 100%; }
+    #status { font-size: 0.8rem; color: var(--slate); white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <header><h1>Mali Zangu</h1><span>Property portfolio map · Tanzania</span></header>
+  <div class="panel">
+    <aside>
+      <p style="font-size:0.85rem;color:var(--slate)">Paste JWT from /api/v1/auth/login, then load GeoJSON.</p>
+      <label>Bearer token</label>
+      <input id="token" type="password" placeholder="JWT access token" />
+      <label>API base URL</label>
+      <input id="apiBase" type="text" value="" />
+      <button id="loadBtn" type="button">Load properties on map</button>
+      <button id="fitBtn" class="secondary" type="button">Fit to Tanzania</button>
+      <div id="status"></div>
+    </aside>
+    <div id="map"></div>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    document.getElementById('apiBase').value = window.location.origin;
+    const map = L.map('map').setView([-6.369, 34.8888], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+    let layer = null;
+    document.getElementById('fitBtn').onclick = () => map.setView([-6.369, 34.8888], 6);
+    document.getElementById('loadBtn').onclick = async () => {
+      const token = document.getElementById('token').value.trim();
+      const base = document.getElementById('apiBase').value.replace(/\/$/, '');
+      const statusEl = document.getElementById('status');
+      if (!token) { statusEl.textContent = 'Token required.'; return; }
+      statusEl.textContent = 'Loading…';
+      try {
+        const res = await fetch(base + '/api/v1/properties/geojson', { headers: { Authorization: 'Bearer ' + token } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const geojson = await res.json();
+        if (layer) map.removeLayer(layer);
+        layer = L.geoJSON(geojson, {
+          pointToLayer: (f, latlng) => L.circleMarker(latlng, { radius: 8, color: '#16324F', fillColor: '#2F6B4F', fillOpacity: 0.85, weight: 2 }),
+          onEachFeature: (f, l) => {
+            const p = f.properties || {};
+            l.bindPopup('<strong>' + (p.name || 'Property') + '</strong><br/>' + (p.referenceNumber || '') + '<br/>' + (p.category || '') + ' · ' + (p.status || ''));
+          }
+        }).addTo(map);
+        const count = (geojson.features || []).length;
+        statusEl.textContent = 'Loaded ' + count + ' feature(s).';
+        if (count > 0) map.fitBounds(layer.getBounds().pad(0.2));
+      } catch (e) { statusEl.textContent = 'Error: ' + e.message; }
+    };
+  </script>
+</body>
+</html>
