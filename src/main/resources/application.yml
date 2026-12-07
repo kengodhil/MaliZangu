@@ -3,9 +3,11 @@ spring:
     name: mali-zangu
 
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/malizangu}
-    username: ${DATABASE_USERNAME:malizangu}
-    password: ${DATABASE_PASSWORD:malizangu}
+    # Local defaults. On Render, RenderDatabaseUrlEnvironmentPostProcessor sets
+    # spring.datasource.url/username/password from postgres:// DATABASE_URL.
+    url: jdbc:postgresql://localhost:5432/malizangu
+    username: malizangu
+    password: malizangu
     hikari:
       maximum-pool-size: 10
       minimum-idle: 2
