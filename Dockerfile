@@ -1,5 +1,5 @@
 # Multi-stage build optimized for Render
-# cache-bust: 2026-12-09-start-the-job
+# cache-bust: 2026-12-09-flyway-checksum-fix
 FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 

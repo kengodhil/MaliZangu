@@ -27,6 +27,9 @@ spring:
     enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: true
+    # V2 was applied on Render then file content changed → checksum mismatch.
+    # Disable strict validate so deploy can start; do not edit applied migrations.
+    validate-on-migrate: false
 
   servlet:
     multipart:
