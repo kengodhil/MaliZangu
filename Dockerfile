@@ -1,5 +1,5 @@
 # Multi-stage build optimized for Render
-# cache-bust: 2026-12-09-v4-schema-fix
+# cache-bust: 2026-12-09-ui-redesign
 FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 
