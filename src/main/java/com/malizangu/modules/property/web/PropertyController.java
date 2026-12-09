@@ -2,6 +2,7 @@ package com.malizangu.modules.property.web;
 
 import com.malizangu.common.api.ApiResponse;
 import com.malizangu.modules.property.dto.CreatePropertyRequest;
+import com.malizangu.modules.property.dto.PropertyMediaResponse;
 import com.malizangu.modules.property.dto.PropertyResponse;
 import com.malizangu.modules.property.service.PropertyService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -32,7 +34,7 @@ public class PropertyController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Register a new property")
+    @Operation(summary = "Register a new property with full address hierarchy and coordinates")
     public ApiResponse<PropertyResponse> create(@Valid @RequestBody CreatePropertyRequest request) {
         return ApiResponse.ok("Property registered", propertyService.create(request));
     }
@@ -46,15 +48,27 @@ public class PropertyController {
         return ApiResponse.ok(propertyService.listAll());
     }
 
+    @GetMapping(value = "/geojson", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "GeoJSON FeatureCollection of properties with coordinates")
+    public String geoJson() {
+        return propertyService.toGeoJsonFeatureCollection();
+    }
+
     @GetMapping("/{id}")
-    @Operation(summary = "Get property by ID")
+    @Operation(summary = "Get property by ID including media")
     public ApiResponse<PropertyResponse> get(@PathVariable UUID id) {
         return ApiResponse.ok(propertyService.getById(id));
     }
 
-    @GetMapping(value = "/geojson", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "GeoJSON FeatureCollection of properties with coordinates (for Leaflet)")
-    public String geoJson() {
-        return propertyService.toGeoJsonFeatureCollection();
+    @PostMapping(value = "/{id}/media", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Upload image or video for a property (Cloudinary CDN)")
+    public ApiResponse<PropertyMediaResponse> uploadMedia(
+            @PathVariable UUID id,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(defaultValue = "image") String kind,
+            @RequestParam(required = false) String caption
+    ) {
+        return ApiResponse.ok("Media attached", propertyService.uploadAndAttach(id, file, kind, caption));
     }
 }

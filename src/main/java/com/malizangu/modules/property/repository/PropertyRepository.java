@@ -11,5 +11,4 @@ public interface PropertyRepository extends JpaRepository<Property, UUID> {
     Optional<Property> findByReferenceNumber(String referenceNumber);
     boolean existsByReferenceNumber(String referenceNumber);
     List<Property> findByRegionIgnoreCase(String region);
-    List<Property> findByDistrictIgnoreCase(String district);
 }

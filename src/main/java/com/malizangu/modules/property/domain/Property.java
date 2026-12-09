@@ -32,6 +32,9 @@ public class Property extends BaseEntity {
     private PropertyCategory category;
 
     @Column(length = 100)
+    private String city;
+
+    @Column(length = 100)
     private String region;
 
     @Column(length = 100)
@@ -42,6 +45,9 @@ public class Property extends BaseEntity {
 
     @Column(length = 255)
     private String street;
+
+    @Column(length = 255)
+    private String road;
 
     @Column(name = "physical_address", columnDefinition = "TEXT")
     private String physicalAddress;
