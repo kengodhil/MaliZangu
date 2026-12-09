@@ -3,7 +3,6 @@ package com.malizangu.modules.tenant.dto;
 import com.malizangu.modules.tenant.domain.Tenant;
 import com.malizangu.modules.tenant.domain.TenantStatus;
 
-import java.time.Instant;
 import java.util.UUID;
 
 public record TenantResponse(
@@ -18,15 +17,13 @@ public record TenantResponse(
         String address,
         String city,
         String region,
-        String emergencyContact,
-        Instant createdAt
+        String emergencyContact
 ) {
     public static TenantResponse from(Tenant t) {
         return new TenantResponse(
                 t.getId(), t.getFullName(), t.getEmail(), t.getPhone(),
                 t.getIdType(), t.getIdNumber(), t.getStatus(), t.getNotes(),
-                t.getAddress(), t.getCity(), t.getRegion(), t.getEmergencyContact(),
-                t.getCreatedAt()
+                t.getAddress(), t.getCity(), t.getRegion(), t.getEmergencyContact()
         );
     }
 }
