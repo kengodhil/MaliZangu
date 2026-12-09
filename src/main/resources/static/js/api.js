@@ -1,0 +1,92 @@
+/* Mali Zangu shared API client */
+const API = {
+  base: '',
+  tokenKey: 'mz_token',
+  userKey: 'mz_user',
+
+  getToken() { return localStorage.getItem(this.tokenKey); },
+  setAuth(token, user) {
+    localStorage.setItem(this.tokenKey, token);
+    if (user) localStorage.setItem(this.userKey, JSON.stringify(user));
+  },
+  clearAuth() {
+    localStorage.removeItem(this.tokenKey);
+    localStorage.removeItem(this.userKey);
+  },
+  getUser() {
+    try { return JSON.parse(localStorage.getItem(this.userKey) || 'null'); } catch { return null; }
+  },
+  isLoggedIn() { return !!this.getToken(); },
+
+  async request(path, options = {}) {
+    const headers = Object.assign({}, options.headers || {});
+    if (!(options.body instanceof FormData)) {
+      headers['Content-Type'] = headers['Content-Type'] || 'application/json';
+    }
+    const token = this.getToken();
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+
+    const res = await fetch(this.base + path, { ...options, headers });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }
+
+    if (!res.ok) {
+      const msg = (data && (data.message || data.error)) || ('HTTP ' + res.status);
+      throw new Error(msg);
+    }
+    return data;
+  },
+
+  register(body) {
+    return this.request('/api/v1/auth/register', { method: 'POST', body: JSON.stringify(body) });
+  },
+  login(body) {
+    return this.request('/api/v1/auth/login', { method: 'POST', body: JSON.stringify(body) });
+  },
+  me() { return this.request('/api/v1/auth/me'); },
+
+  listProperties(region) {
+    const q = region ? ('?region=' + encodeURIComponent(region)) : '';
+    return this.request('/api/v1/properties' + q);
+  },
+  createProperty(body) {
+    return this.request('/api/v1/properties', { method: 'POST', body: JSON.stringify(body) });
+  },
+  uploadPropertyMedia(propertyId, file, kind) {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('kind', kind || 'image');
+    return this.request('/api/v1/properties/' + propertyId + '/media', { method: 'POST', body: fd });
+  },
+  geojson() { return this.request('/api/v1/properties/geojson'); },
+
+  listTenants() { return this.request('/api/v1/tenants'); },
+  createTenant(body) {
+    return this.request('/api/v1/tenants', { method: 'POST', body: JSON.stringify(body) });
+  },
+
+  listContracts() { return this.request('/api/v1/contracts'); },
+  createContract(body) {
+    return this.request('/api/v1/contracts', { method: 'POST', body: JSON.stringify(body) });
+  },
+  uploadContractDoc(contractId, file) {
+    const fd = new FormData();
+    fd.append('file', file);
+    return this.request('/api/v1/contracts/' + contractId + '/document', { method: 'POST', body: fd });
+  }
+};
+
+function showAlert(el, message, type) {
+  if (!el) return;
+  el.textContent = message;
+  el.className = 'alert show ' + (type || 'ok');
+}
+
+function requireAuth() {
+  if (!API.isLoggedIn()) {
+    window.location.href = '/login.html';
+    return false;
+  }
+  return true;
+}

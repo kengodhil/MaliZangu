@@ -3,97 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mali Zangu — Property & Asset Management SaaS</title>
-  <style>
-    :root {
-      --navy: #0B3D5C;
-      --teal: #1A9B8E;
-      --gold: #C9A227;
-      --cream: #F7F4EF;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
-      background: linear-gradient(160deg, var(--navy) 0%, #0a2a3f 50%, #0d4a48 100%);
-      color: var(--cream);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
-    }
-    .card {
-      max-width: 640px;
-      width: 100%;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
-      padding: 2.5rem;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-    }
-    .badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--gold);
-      border: 1px solid var(--gold);
-      padding: 0.25rem 0.6rem;
-      border-radius: 999px;
-      margin-bottom: 1rem;
-    }
-    h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
-    h1 span { color: var(--teal); }
-    p.lead { opacity: 0.9; line-height: 1.55; margin-bottom: 1.75rem; }
-    .links { display: grid; gap: 0.75rem; }
-    a.btn {
-      display: block;
-      text-decoration: none;
-      color: var(--cream);
-      background: rgba(26,155,142,0.25);
-      border: 1px solid var(--teal);
-      padding: 0.9rem 1.1rem;
-      border-radius: 10px;
-      font-weight: 600;
-    }
-    a.btn:hover { background: rgba(26,155,142,0.45); }
-    a.btn.secondary {
-      background: transparent;
-      border-color: rgba(255,255,255,0.25);
-      font-weight: 500;
-    }
-    a.btn.secondary:hover { background: rgba(255,255,255,0.08); }
-    .meta { margin-top: 1.75rem; font-size: 0.85rem; opacity: 0.7; line-height: 1.5; }
-    code {
-      background: rgba(0,0,0,0.35);
-      padding: 0.1rem 0.35rem;
-      border-radius: 4px;
-      font-size: 0.8rem;
-    }
-  </style>
+  <title>Mali Zangu — Property & Asset Management</title>
+  <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body>
-  <main class="card">
-    <div class="badge">PropTech · Tanzania · Live API</div>
-    <h1>Mali <span>Zangu</span></h1>
-    <p class="lead">
-      GIS-enabled Property and Real Estate Asset Management SaaS.
-      Backend is running. Use the links below to explore the API, health, and map demo.
-    </p>
-    <div class="links">
-      <a class="btn" href="/swagger-ui.html">Open API docs (Swagger)</a>
-      <a class="btn secondary" href="/actuator/health">Health check</a>
-      <a class="btn secondary" href="/map-demo.html">GIS map demo (Leaflet)</a>
-      <a class="btn secondary" href="/api/v1/system/info">System info (JSON)</a>
+  <nav class="nav">
+    <a class="brand" href="/">Mali <span>Zangu</span></a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="/map-demo.html">Map demo</a>
+      <a href="/login.html">Login</a>
+      <a href="/register.html" class="btn btn-primary" style="text-decoration:none">Get started</a>
     </div>
-    <p class="meta">
-      Auth: <code>POST /api/v1/auth/register</code> ·
-      <code>POST /api/v1/auth/login</code><br />
-      Properties: <code>/api/v1/properties</code> ·
-      Media CDN: <code>/api/v1/media/images</code><br />
-      Stack: Java 21 · Spring Boot · PostgreSQL · Cloudinary · Render
-    </p>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="badge" style="margin-bottom:0.75rem;background:rgba(201,162,39,0.2);color:var(--gold);border:1px solid var(--gold)">PropTech · Tanzania</div>
+      <h1>GIS-enabled property &amp; real estate asset management</h1>
+      <p>
+        One platform for ownership, tenancy, contracts, media, and map intelligence.
+        Register properties with full location hierarchy, upload photos and videos to Cloudinary CDN,
+        manage tenants, and attach tenancy contracts — all in one place.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="/register.html" style="text-decoration:none">Create free account</a>
+        <a class="btn btn-secondary" href="/login.html" style="text-decoration:none">Sign in to dashboard</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" id="features">
+    <div class="features">
+      <div class="feature"><h3>Property registration</h3><p class="muted">Name, category, measurements, city, region, district, ward, street, road, and GPS coordinates.</p></div>
+      <div class="feature"><h3>Photos &amp; video CDN</h3><p class="muted">Upload property media to Cloudinary. Secure URLs stored against each property.</p></div>
+      <div class="feature"><h3>Tenant management</h3><p class="muted">Capture tenant identity, contacts, and address. Link them to properties via contracts.</p></div>
+      <div class="feature"><h3>Contract uploads</h3><p class="muted">Create tenancy contracts and upload signed PDFs/images to the CDN.</p></div>
+      <div class="feature"><h3>Portfolio map</h3><p class="muted">GeoJSON + Leaflet map of all registered assets across Tanzania.</p></div>
+      <div class="feature"><h3>Secure SaaS API</h3><p class="muted">JWT auth, PostgreSQL on Render, Spring Boot backend — ready to scale.</p></div>
+    </div>
+    <div class="card">
+      <h2>Start in three steps</h2>
+      <ol class="muted">
+        <li>Register as a property owner or manager</li>
+        <li>Add a property with map location and media</li>
+        <li>Register tenants and upload their contracts</li>
+      </ol>
+      <p style="margin-top:1rem"><a class="btn btn-primary" href="/register.html" style="text-decoration:none">Open registration</a></p>
+    </div>
   </main>
+  <footer class="container muted" style="padding-bottom:2rem;font-size:0.85rem">
+    Mali Zangu · Java 21 · Spring Boot · PostgreSQL · Cloudinary · Render
+  </footer>
+  <script src="/js/api.js"></script>
+  <script>
+    if (API.isLoggedIn()) {
+      const link = document.querySelector('a[href="/login.html"]');
+      if (link) { link.textContent = 'Dashboard'; link.href = '/app.html'; }
+    }
+  </script>
 </body>
 </html>
