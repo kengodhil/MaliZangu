@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard — Mali Zangu</title>
+  <link rel="stylesheet" href="/css/app.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="/">Mali <span>Zangu</span></a>
+    <div class="nav-links">
+      <span id="userLabel" class="muted" style="color:#cde"></span>
+      <button type="button" id="logoutBtn">Logout</button>
+    </div>
+  </nav>
+  <main class="container">
+    <h1>Portfolio workspace</h1>
+    <p class="muted">Properties, tenants, contracts, and map — one place.</p>
+    <div id="alert" class="alert"></div>
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="properties">Properties</button>
+      <button type="button" class="tab" data-tab="tenants">Tenants</button>
+      <button type="button" class="tab" data-tab="contracts">Contracts</button>
+      <button type="button" class="tab" data-tab="map">Map</button>
+    </div>
+
+    <section id="panel-properties" class="panel active">
+      <div class="card">
+        <h2>Register property</h2>
+        <form id="propertyForm">
+          <div class="grid-2">
+            <div><label>Name *</label><input name="name" required placeholder="Mikocheni Apartments" /></div>
+            <div>
+              <label>Category *</label>
+              <select name="category" required>
+                <option value="APARTMENT_BUILDING">Apartment building</option>
+                <option value="RESIDENTIAL">Residential</option>
+                <option value="COMMERCIAL">Commercial</option>
+                <option value="INDUSTRIAL">Industrial</option>
+                <option value="MIXED_USE">Mixed use</option>
+                <option value="LAND">Land</option>
+                <option value="OFFICE">Office</option>
+                <option value="SHOPPING_COMPLEX">Shopping complex</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+          </div>
+          <label>Description</label>
+          <textarea name="description"></textarea>
+          <h3>Location (map hierarchy)</h3>
+          <div class="grid-3">
+            <div><label>City</label><input name="city" placeholder="Dar es Salaam" /></div>
+            <div><label>Region</label><input name="region" placeholder="Dar es Salaam" /></div>
+            <div><label>District</label><input name="district" placeholder="Kinondoni" /></div>
+            <div><label>Ward</label><input name="ward" placeholder="Mikocheni" /></div>
+            <div><label>Street</label><input name="street" placeholder="Old Bagamoyo Rd" /></div>
+            <div><label>Road</label><input name="road" placeholder="Access road" /></div>
+          </div>
+          <label>Physical address</label>
+          <input name="physicalAddress" placeholder="Plot 12, Block B" />
+          <div class="grid-2">
+            <div><label>Latitude</label><input name="latitude" type="number" step="any" placeholder="-6.765" /></div>
+            <div><label>Longitude</label><input name="longitude" type="number" step="any" placeholder="39.250" /></div>
+          </div>
+          <h3>Measurement</h3>
+          <div class="grid-2">
+            <div><label>Size value</label><input name="sizeValue" type="number" step="0.01" placeholder="1200" /></div>
+            <div>
+              <label>Size unit</label>
+              <select name="sizeUnit">
+                <option value="SQM">Square metres (SQM)</option>
+                <option value="ACRE">Acre</option>
+                <option value="HA">Hectare</option>
+                <option value="SQFT">Square feet</option>
+              </select>
+            </div>
+          </div>
+          <h3>Media (uploaded after save)</h3>
+          <div class="grid-2">
+            <div><label>Pictures</label><input type="file" id="propImages" accept="image/*" multiple /></div>
+            <div><label>Video</label><input type="file" id="propVideo" accept="video/*" /></div>
+          </div>
+          <button class="btn btn-primary" type="submit">Save property</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Your properties</h2>
+        <div id="propertyList"><p class="muted">Loading…</p></div>
+      </div>
+    </section>
+
+    <section id="panel-tenants" class="panel">
+      <div class="card">
+        <h2>Add tenant</h2>
+        <form id="tenantForm">
+          <div class="grid-2">
+            <div><label>Full name *</label><input name="fullName" required /></div>
+            <div><label>Phone</label><input name="phone" /></div>
+            <div><label>Email</label><input name="email" type="email" /></div>
+            <div><label>ID type</label><input name="idType" placeholder="NIDA / Passport" /></div>
+            <div><label>ID number</label><input name="idNumber" /></div>
+            <div><label>Emergency contact</label><input name="emergencyContact" /></div>
+            <div><label>City</label><input name="city" /></div>
+            <div><label>Region</label><input name="region" /></div>
+          </div>
+          <label>Address</label><textarea name="address"></textarea>
+          <label>Notes</label><textarea name="notes"></textarea>
+          <button class="btn btn-primary" type="submit">Save tenant</button>
+        </form>
+      </div>
+      <div class="card"><h2>Tenants</h2><div id="tenantList"><p class="muted">Loading…</p></div></div>
+    </section>
+
+    <section id="panel-contracts" class="panel">
+      <div class="card">
+        <h2>Create contract &amp; upload document</h2>
+        <form id="contractForm">
+          <div class="grid-2">
+            <div><label>Tenant *</label><select name="tenantId" id="contractTenant" required></select></div>
+            <div><label>Property *</label><select name="propertyId" id="contractProperty" required></select></div>
+            <div><label>Start date *</label><input type="date" name="startDate" required /></div>
+            <div><label>End date</label><input type="date" name="endDate" /></div>
+            <div><label>Monthly rent (TZS) *</label><input type="number" name="monthlyRent" step="0.01" required /></div>
+            <div><label>Security deposit</label><input type="number" name="securityDeposit" step="0.01" /></div>
+          </div>
+          <label>Terms summary</label><textarea name="termsSummary"></textarea>
+          <label>Contract document (PDF / image)</label>
+          <input type="file" id="contractFile" accept=".pdf,image/*,.doc,.docx" />
+          <button class="btn btn-primary" type="submit">Save contract</button>
+        </form>
+      </div>
+      <div class="card"><h2>Contracts</h2><div id="contractList"><p class="muted">Loading…</p></div></div>
+    </section>
+
+    <section id="panel-map" class="panel">
+      <div class="card">
+        <h2>Portfolio map</h2>
+        <p class="muted">Properties with coordinates appear as markers.</p>
+        <div id="map"></div>
+        <p style="margin-top:0.75rem"><button type="button" class="btn btn-secondary" id="reloadMap" style="color:var(--navy);border-color:var(--border)">Reload markers</button></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error('auth');
+    const alertEl = document.getElementById('alert');
+    const user = API.getUser();
+    document.getElementById('userLabel').textContent = (user && (user.fullName || user.email)) || 'Signed in';
+    document.getElementById('logoutBtn').onclick = () => { API.clearAuth(); location.href = '/'; };
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'map') setTimeout(initMap, 50);
+      });
+    });
+
+    async function loadProperties() {
+      const res = await API.listProperties();
+      const list = res.data || [];
+      const box = document.getElementById('propertyList');
+      const sel = document.getElementById('contractProperty');
+      sel.innerHTML = '<option value="">Select property</option>';
+      if (!list.length) { box.innerHTML = '<p class="muted">No properties yet.</p>'; return list; }
+      box.innerHTML = '<table><thead><tr><th>Ref</th><th>Name</th><th>Location</th><th>Size</th></tr></thead><tbody>' +
+        list.map(p => {
+          sel.innerHTML += `<option value="${p.id}">${p.referenceNumber} — ${p.name}</option>`;
+          const loc = [p.city, p.region, p.district, p.ward].filter(Boolean).join(', ');
+          const size = p.sizeValue ? (p.sizeValue + ' ' + (p.sizeUnit || '')) : '—';
+          return `<tr><td>${p.referenceNumber}</td><td>${p.name}</td><td>${loc || '—'}</td><td>${size}</td></tr>`;
+        }).join('') + '</tbody></table>';
+      return list;
+    }
+
+    async function loadTenants() {
+      const res = await API.listTenants();
+      const list = res.data || [];
+      const box = document.getElementById('tenantList');
+      const sel = document.getElementById('contractTenant');
+      sel.innerHTML = '<option value="">Select tenant</option>';
+      if (!list.length) { box.innerHTML = '<p class="muted">No tenants yet.</p>'; return; }
+      box.innerHTML = '<table><thead><tr><th>Name</th><th>Phone</th><th>City</th></tr></thead><tbody>' +
+        list.map(t => {
+          sel.innerHTML += `<option value="${t.id}">${t.fullName}</option>`;
+          return `<tr><td>${t.fullName}</td><td>${t.phone || '—'}</td><td>${t.city || '—'}</td></tr>`;
+        }).join('') + '</tbody></table>';
+    }
+
+    async function loadContracts() {
+      const res = await API.listContracts();
+      const list = res.data || [];
+      const box = document.getElementById('contractList');
+      if (!list.length) { box.innerHTML = '<p class="muted">No contracts yet.</p>'; return; }
+      box.innerHTML = '<table><thead><tr><th>Ref</th><th>Rent</th><th>Start</th><th>Doc</th></tr></thead><tbody>' +
+        list.map(c => `<tr><td>${c.contractReference}</td><td>${c.monthlyRent} ${c.currency||'TZS'}</td><td>${c.startDate}</td><td>${c.documentUrl ? '<a href="'+c.documentUrl+'" target="_blank">Open</a>' : '—'}</td></tr>`).join('') +
+        '</tbody></table>';
+    }
+
+    document.getElementById('propertyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = {
+        name: fd.get('name'), description: fd.get('description') || null,
+        category: fd.get('category'), city: fd.get('city') || null, region: fd.get('region') || null,
+        district: fd.get('district') || null, ward: fd.get('ward') || null, street: fd.get('street') || null,
+        road: fd.get('road') || null, physicalAddress: fd.get('physicalAddress') || null,
+        latitude: fd.get('latitude') ? Number(fd.get('latitude')) : null,
+        longitude: fd.get('longitude') ? Number(fd.get('longitude')) : null,
+        sizeValue: fd.get('sizeValue') ? Number(fd.get('sizeValue')) : null,
+        sizeUnit: fd.get('sizeUnit') || 'SQM'
+      };
+      try {
+        const res = await API.createProperty(body);
+        const prop = res.data;
+        const images = document.getElementById('propImages').files;
+        for (const f of images) await API.uploadPropertyMedia(prop.id, f, 'image');
+        const vid = document.getElementById('propVideo').files[0];
+        if (vid) await API.uploadPropertyMedia(prop.id, vid, 'video');
+        showAlert(alertEl, 'Property saved' + (images.length || vid ? ' with media' : ''), 'ok');
+        e.target.reset();
+        await loadProperties();
+      } catch (err) { showAlert(alertEl, err.message, 'err'); }
+    });
+
+    document.getElementById('tenantForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      try {
+        await API.createTenant(body);
+        showAlert(alertEl, 'Tenant saved', 'ok');
+        e.target.reset();
+        await loadTenants();
+      } catch (err) { showAlert(alertEl, err.message, 'err'); }
+    });
+
+    document.getElementById('contractForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = {
+        tenantId: fd.get('tenantId'), propertyId: fd.get('propertyId'),
+        startDate: fd.get('startDate'), endDate: fd.get('endDate') || null,
+        monthlyRent: Number(fd.get('monthlyRent')),
+        securityDeposit: fd.get('securityDeposit') ? Number(fd.get('securityDeposit')) : null,
+        termsSummary: fd.get('termsSummary') || null, currency: 'TZS'
+      };
+      try {
+        const res = await API.createContract(body);
+        const file = document.getElementById('contractFile').files[0];
+        if (file) await API.uploadContractDoc(res.data.id, file);
+        showAlert(alertEl, 'Contract saved' + (file ? ' with document' : ''), 'ok');
+        e.target.reset();
+        await loadContracts();
+      } catch (err) { showAlert(alertEl, err.message, 'err'); }
+    });
+
+    let map, layer;
+    function initMap() {
+      if (!map) {
+        map = L.map('map').setView([-6.369, 34.888], 6);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+        layer = L.layerGroup().addTo(map);
+      }
+      loadMapMarkers();
+    }
+    async function loadMapMarkers() {
+      try {
+        const geo = await API.geojson();
+        layer.clearLayers();
+        const feats = (geo.features || []);
+        feats.forEach(f => {
+          const [lng, lat] = f.geometry.coordinates;
+          const p = f.properties || {};
+          L.marker([lat, lng]).addTo(layer)
+            .bindPopup(`<strong>${p.name || ''}</strong><br>${p.referenceNumber || ''}<br>${[p.ward,p.district,p.region].filter(Boolean).join(', ')}`);
+        });
+        if (feats.length) {
+          const b = L.featureGroup(layer.getLayers()).getBounds();
+          if (b.isValid()) map.fitBounds(b.pad(0.2));
+        }
+      } catch (err) { showAlert(alertEl, err.message, 'err'); }
+    }
+    document.getElementById('reloadMap').onclick = loadMapMarkers;
+
+    (async () => {
+      try {
+        await loadProperties();
+        await loadTenants();
+        await loadContracts();
+      } catch (err) { showAlert(alertEl, err.message, 'err'); }
+    })();
+  </script>
+</body>
+</html>
