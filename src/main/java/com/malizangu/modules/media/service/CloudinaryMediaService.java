@@ -25,6 +25,11 @@ public class CloudinaryMediaService {
     private static final Set<String> VIDEO_TYPES = Set.of(
             "video/mp4", "video/webm", "video/quicktime"
     );
+    private static final Set<String> DOC_TYPES = Set.of(
+            "application/pdf", "image/jpeg", "image/png",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    );
 
     private final Cloudinary cloudinary;
 
@@ -47,19 +52,30 @@ public class CloudinaryMediaService {
         return upload(file, "video");
     }
 
+    public MediaUploadResponse uploadDocument(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException("File is required");
+        }
+        String contentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
+        if (!DOC_TYPES.contains(contentType) && !contentType.startsWith("image/")) {
+            throw new BusinessException("Unsupported document type: " + contentType);
+        }
+        if (file.getSize() > maxImageBytes * 5) {
+            throw new BusinessException("Document exceeds max size");
+        }
+        String resourceType = contentType.startsWith("image/") ? "image" : "raw";
+        return upload(file, resourceType);
+    }
+
     public MediaUploadResponse uploadAuto(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new BusinessException("File is required");
         }
         String contentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
-        if (IMAGE_TYPES.contains(contentType)) {
-            return uploadImage(file);
-        }
-        if (VIDEO_TYPES.contains(contentType)) {
-            return uploadVideo(file);
-        }
-        throw new BusinessException("Unsupported media type: " + contentType
-                + ". Allowed images: jpeg, png, webp, gif. Allowed videos: mp4, webm, mov.");
+        if (IMAGE_TYPES.contains(contentType)) return uploadImage(file);
+        if (VIDEO_TYPES.contains(contentType)) return uploadVideo(file);
+        if (DOC_TYPES.contains(contentType) || "application/pdf".equals(contentType)) return uploadDocument(file);
+        throw new BusinessException("Unsupported media type: " + contentType);
     }
 
     @SuppressWarnings("unchecked")
@@ -101,34 +117,23 @@ public class CloudinaryMediaService {
     }
 
     private void validate(MultipartFile file, Set<String> allowed, long maxBytes, String kind) {
-        if (file == null || file.isEmpty()) {
-            throw new BusinessException("File is required");
-        }
+        if (file == null || file.isEmpty()) throw new BusinessException("File is required");
         String contentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
-        if (!allowed.contains(contentType)) {
-            throw new BusinessException("Invalid " + kind + " type: " + contentType);
-        }
-        if (file.getSize() > maxBytes) {
-            throw new BusinessException(kind + " exceeds max size of " + maxBytes + " bytes");
-        }
+        if (!allowed.contains(contentType)) throw new BusinessException("Invalid " + kind + " type: " + contentType);
+        if (file.getSize() > maxBytes) throw new BusinessException(kind + " exceeds max size of " + maxBytes + " bytes");
     }
 
-    private static String stringVal(Object o) {
-        return o == null ? null : String.valueOf(o);
-    }
-
+    private static String stringVal(Object o) { return o == null ? null : String.valueOf(o); }
     private static Long longVal(Object o) {
         if (o == null) return null;
         if (o instanceof Number n) return n.longValue();
         try { return Long.parseLong(String.valueOf(o)); } catch (NumberFormatException e) { return null; }
     }
-
     private static Integer intVal(Object o) {
         if (o == null) return null;
         if (o instanceof Number n) return n.intValue();
         try { return Integer.parseInt(String.valueOf(o)); } catch (NumberFormatException e) { return null; }
     }
-
     private static Double doubleVal(Object o) {
         if (o == null) return null;
         if (o instanceof Number n) return n.doubleValue();
