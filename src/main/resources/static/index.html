@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mali Zangu — Property & Asset Management</title>
+  <title>Mali Zangu — GIS Property & Asset Management</title>
+  <meta name="description" content="GIS-enabled property management SaaS for Tanzania. Ownership, tenancy, contracts, media CDN, and portfolio maps." />
   <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body>
@@ -11,56 +12,84 @@
     <a class="brand" href="/">Mali <span>Zangu</span></a>
     <div class="nav-links">
       <a href="#features">Features</a>
-      <a href="/map-demo.html">Map demo</a>
-      <a href="/login.html">Login</a>
-      <a href="/register.html" class="btn btn-primary" style="text-decoration:none">Get started</a>
+      <a href="/map-demo.html">Map</a>
+      <a href="/login.html">Sign in</a>
+      <a class="btn btn-gold btn-sm" href="/register.html">Get started</a>
     </div>
   </nav>
 
   <section class="hero">
     <div class="hero-inner">
-      <div class="badge" style="margin-bottom:0.75rem;background:rgba(201,162,39,0.2);color:var(--gold);border:1px solid var(--gold)">PropTech · Tanzania</div>
-      <h1>GIS-enabled property &amp; real estate asset management</h1>
+      <div class="badge">PropTech · Tanzania · SaaS</div>
+      <h1>Property intelligence, mapped to the ground</h1>
       <p>
-        One platform for ownership, tenancy, contracts, media, and map intelligence.
-        Register properties with full location hierarchy, upload photos and videos to Cloudinary CDN,
-        manage tenants, and attach tenancy contracts — all in one place.
+        Register assets with full location hierarchy, upload photos and video to the CDN,
+        manage tenants and contracts, and see your portfolio on an interactive map —
+        one secure platform for ownership and management.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-gold" href="/register.html" style="text-decoration:none">Create free account</a>
-        <a class="btn btn-secondary" href="/login.html" style="text-decoration:none">Sign in to dashboard</a>
+        <a class="btn btn-gold" href="/register.html">Create free account</a>
+        <a class="btn btn-secondary" href="/login.html">Open dashboard</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>GIS</strong><span>Coordinates &amp; hierarchy</span></div>
+        <div class="hero-stat"><strong>CDN</strong><span>Images, video, PDFs</span></div>
+        <div class="hero-stat"><strong>JWT</strong><span>Secure SaaS API</span></div>
       </div>
     </div>
   </section>
 
   <main class="container" id="features">
+    <p class="section-label">Platform</p>
+    <h2 class="section-title">Everything your portfolio needs</h2>
+    <p class="muted" style="max-width:36rem;margin-bottom:0.5rem">
+      Built for agencies, owners, and managers who need clarity across properties, tenants, and space.
+    </p>
+
     <div class="features">
-      <div class="feature"><h3>Property registration</h3><p class="muted">Name, category, measurements, city, region, district, ward, street, road, and GPS coordinates.</p></div>
-      <div class="feature"><h3>Photos &amp; video CDN</h3><p class="muted">Upload property media to Cloudinary. Secure URLs stored against each property.</p></div>
-      <div class="feature"><h3>Tenant management</h3><p class="muted">Capture tenant identity, contacts, and address. Link them to properties via contracts.</p></div>
-      <div class="feature"><h3>Contract uploads</h3><p class="muted">Create tenancy contracts and upload signed PDFs/images to the CDN.</p></div>
-      <div class="feature"><h3>Portfolio map</h3><p class="muted">GeoJSON + Leaflet map of all registered assets across Tanzania.</p></div>
-      <div class="feature"><h3>Secure SaaS API</h3><p class="muted">JWT auth, PostgreSQL on Render, Spring Boot backend — ready to scale.</p></div>
+      <div class="feature">
+        <div class="feature-icon">⌂</div>
+        <h3>Property registration</h3>
+        <p>Name, category, measurements, city, region, district, ward, street, road, and GPS coordinates.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">▣</div>
+        <h3>Photos &amp; video CDN</h3>
+        <p>Upload media to Cloudinary. Secure URLs stored against each property for listings and audits.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">👤</div>
+        <h3>Tenant management</h3>
+        <p>Identity, contacts, address, and status — linked to properties through tenancy contracts.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📄</div>
+        <h3>Contract uploads</h3>
+        <p>Create tenancy records and attach signed PDFs or images to the CDN in one flow.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">◎</div>
+        <h3>Portfolio map</h3>
+        <p>GeoJSON + Leaflet map of registered assets across Tanzania with popup details.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">⬡</div>
+        <h3>Secure SaaS core</h3>
+        <p>JWT auth, PostgreSQL on Render, Spring Boot API — ownership and management kept separate.</p>
+      </div>
     </div>
-    <div class="card">
-      <h2>Start in three steps</h2>
-      <ol class="muted">
-        <li>Register as a property owner or manager</li>
-        <li>Add a property with map location and media</li>
-        <li>Register tenants and upload their contracts</li>
-      </ol>
-      <p style="margin-top:1rem"><a class="btn btn-primary" href="/register.html" style="text-decoration:none">Open registration</a></p>
+
+    <div class="cta-band">
+      <div>
+        <h2>Start mapping your portfolio</h2>
+        <p>Register, add a property with coordinates, invite tenants, and upload contracts — live on Render.</p>
+      </div>
+      <a class="btn btn-gold" href="/register.html">Get started free</a>
     </div>
   </main>
-  <footer class="container muted" style="padding-bottom:2rem;font-size:0.85rem">
-    Mali Zangu · Java 21 · Spring Boot · PostgreSQL · Cloudinary · Render
+
+  <footer class="footer">
+    Mali Zangu · GIS-enabled Property &amp; Real Estate Asset Management · Tanzania
   </footer>
-  <script src="/js/api.js"></script>
-  <script>
-    if (API.isLoggedIn()) {
-      const link = document.querySelector('a[href="/login.html"]');
-      if (link) { link.textContent = 'Dashboard'; link.href = '/app.html'; }
-    }
-  </script>
 </body>
 </html>

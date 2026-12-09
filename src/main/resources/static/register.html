@@ -3,42 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Register — Mali Zangu</title>
+  <title>Create account — Mali Zangu</title>
   <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body>
-  <nav class="nav">
-    <a class="brand" href="/">Mali <span>Zangu</span></a>
-    <div class="nav-links">
-      <a href="/login.html">Login</a>
+  <div class="auth-page">
+    <aside class="auth-visual">
+      <a class="brand" href="/">Mali <span>Zangu</span></a>
+      <div>
+        <h2>Map every asset you manage.</h2>
+        <p>Create an account to register properties, upload media, and track tenancies.</p>
+      </div>
+      <p style="color:#64748b;font-size:0.85rem">Free to start · Secure JWT · Cloudinary CDN</p>
+    </aside>
+    <div class="auth-panel">
+      <div class="auth-card">
+        <h1>Create account</h1>
+        <p class="lead">Takes less than a minute. No credit card required.</p>
+        <div id="alert" class="alert"></div>
+        <form id="registerForm">
+          <label>Full name</label>
+          <input name="fullName" required placeholder="Amina Juma" autocomplete="name" />
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="you@company.co.tz" autocomplete="email" />
+          <label>Phone</label>
+          <input name="phone" placeholder="+255 7XX XXX XXX" autocomplete="tel" />
+          <label>Password</label>
+          <input type="password" name="password" required minlength="8" placeholder="Min. 8 characters" autocomplete="new-password" />
+          <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        </form>
+        <p class="auth-footer">Already registered? <a href="/login.html">Sign in</a></p>
+      </div>
     </div>
-  </nav>
-  <main class="container" style="max-width:520px;padding-top:2rem">
-    <div class="card">
-      <h1>Create account</h1>
-      <p class="muted">Register as property owner or manager.</p>
-      <div id="alert" class="alert"></div>
-      <form id="regForm">
-        <label>Full name</label>
-        <input name="fullName" required />
-        <label>Email</label>
-        <input type="email" name="email" required autocomplete="username" />
-        <label>Phone</label>
-        <input name="phone" placeholder="+255..." />
-        <label>Password</label>
-        <input type="password" name="password" required minlength="8" autocomplete="new-password" />
-        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:1rem">Register</button>
-      </form>
-      <p class="muted" style="margin-top:1rem">Already registered? <a href="/login.html">Login</a></p>
-    </div>
-  </main>
+  </div>
   <script src="/js/api.js"></script>
   <script>
     if (API.isLoggedIn()) location.href = '/app.html';
-    document.getElementById('regForm').addEventListener('submit', async (e) => {
+    const alertEl = document.getElementById('alert');
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const alertEl = document.getElementById('alert');
       try {
         const res = await API.register({
           fullName: fd.get('fullName'),
@@ -46,18 +50,16 @@
           phone: fd.get('phone') || null,
           password: fd.get('password')
         });
-        const d = res.data || res;
-        const token = d.accessToken || d.token;
-        if (!token) throw new Error('No token — try login');
-        API.setAuth(token, {
-          id: d.userId,
-          email: d.email,
-          fullName: d.fullName,
-          roles: d.roles
-        });
-        location.href = '/app.html';
+        const token = res.data?.token || res.token;
+        if (token) {
+          API.setAuth(token);
+          location.href = '/app.html';
+        } else {
+          showAlert(alertEl, 'Account created. Please sign in.', 'ok');
+          setTimeout(() => location.href = '/login.html', 1200);
+        }
       } catch (err) {
-        showAlert(alertEl, err.message || 'Registration failed', 'err');
+        showAlert(alertEl, err.message, 'error');
       }
     });
   </script>

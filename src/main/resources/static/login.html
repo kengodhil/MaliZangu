@@ -3,52 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Login — Mali Zangu</title>
+  <title>Sign in — Mali Zangu</title>
   <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body>
-  <nav class="nav">
-    <a class="brand" href="/">Mali <span>Zangu</span></a>
-    <div class="nav-links">
-      <a href="/register.html">Register</a>
+  <div class="auth-page">
+    <aside class="auth-visual">
+      <a class="brand" href="/">Mali <span>Zangu</span></a>
+      <div>
+        <h2>Welcome back to your portfolio.</h2>
+        <p>Sign in to manage properties, tenants, contracts, and the live map.</p>
+      </div>
+      <p style="color:#64748b;font-size:0.85rem">PropTech · Tanzania</p>
+    </aside>
+    <div class="auth-panel">
+      <div class="auth-card">
+        <h1>Sign in</h1>
+        <p class="lead">Use the email and password for your Mali Zangu account.</p>
+        <div id="alert" class="alert"></div>
+        <form id="loginForm">
+          <label>Email</label>
+          <input type="email" name="email" required autocomplete="username" placeholder="you@company.co.tz" />
+          <label>Password</label>
+          <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
+          <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+        </form>
+        <p class="auth-footer">No account? <a href="/register.html">Create one</a></p>
+      </div>
     </div>
-  </nav>
-  <main class="container" style="max-width:480px;padding-top:2rem">
-    <div class="card">
-      <h1>Sign in</h1>
-      <p class="muted">Access your property portfolio dashboard.</p>
-      <div id="alert" class="alert"></div>
-      <form id="loginForm">
-        <label>Email</label>
-        <input type="email" name="email" required autocomplete="username" />
-        <label>Password</label>
-        <input type="password" name="password" required autocomplete="current-password" />
-        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:1rem">Login</button>
-      </form>
-      <p class="muted" style="margin-top:1rem">No account? <a href="/register.html">Register</a></p>
-    </div>
-  </main>
+  </div>
   <script src="/js/api.js"></script>
   <script>
     if (API.isLoggedIn()) location.href = '/app.html';
+    const alertEl = document.getElementById('alert');
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const alertEl = document.getElementById('alert');
       try {
         const res = await API.login({ email: fd.get('email'), password: fd.get('password') });
-        const d = res.data || res;
-        const token = d.accessToken || d.token;
-        if (!token) throw new Error('No token in response');
-        API.setAuth(token, {
-          id: d.userId,
-          email: d.email,
-          fullName: d.fullName,
-          roles: d.roles
-        });
+        const token = res.data?.token || res.token;
+        if (!token) throw new Error('No token returned');
+        API.setAuth(token);
         location.href = '/app.html';
       } catch (err) {
-        showAlert(alertEl, err.message || 'Login failed', 'err');
+        showAlert(alertEl, err.message, 'error');
       }
     });
   </script>
