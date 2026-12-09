@@ -46,10 +46,15 @@
           phone: fd.get('phone') || null,
           password: fd.get('password')
         });
-        const token = res.data && (res.data.accessToken || res.data.token);
-        const user = res.data && (res.data.user || res.data);
+        const d = res.data || res;
+        const token = d.accessToken || d.token;
         if (!token) throw new Error('No token — try login');
-        API.setAuth(token, user);
+        API.setAuth(token, {
+          id: d.userId,
+          email: d.email,
+          fullName: d.fullName,
+          roles: d.roles
+        });
         location.href = '/app.html';
       } catch (err) {
         showAlert(alertEl, err.message || 'Registration failed', 'err');
