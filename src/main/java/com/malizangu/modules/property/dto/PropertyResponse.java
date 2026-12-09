@@ -6,6 +6,7 @@ import com.malizangu.modules.property.domain.PropertyStatus;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public record PropertyResponse(
@@ -14,10 +15,12 @@ public record PropertyResponse(
         String name,
         String description,
         PropertyCategory category,
+        String city,
         String region,
         String district,
         String ward,
         String street,
+        String road,
         String physicalAddress,
         Double latitude,
         Double longitude,
@@ -25,19 +28,26 @@ public record PropertyResponse(
         String sizeUnit,
         PropertyStatus status,
         Instant registeredAt,
-        Instant createdAt
+        Instant createdAt,
+        List<PropertyMediaResponse> media
 ) {
     public static PropertyResponse from(Property p) {
+        return from(p, List.of());
+    }
+
+    public static PropertyResponse from(Property p, List<PropertyMediaResponse> media) {
         return new PropertyResponse(
                 p.getId(),
                 p.getReferenceNumber(),
                 p.getName(),
                 p.getDescription(),
                 p.getCategory(),
+                p.getCity(),
                 p.getRegion(),
                 p.getDistrict(),
                 p.getWard(),
                 p.getStreet(),
+                p.getRoad(),
                 p.getPhysicalAddress(),
                 p.getLatitude(),
                 p.getLongitude(),
@@ -45,7 +55,8 @@ public record PropertyResponse(
                 p.getSizeUnit(),
                 p.getStatus(),
                 p.getRegisteredAt(),
-                p.getCreatedAt()
+                p.getCreatedAt(),
+                media
         );
     }
 }
