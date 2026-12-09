@@ -55,6 +55,9 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/map-demo.html",
                                 "/index.html",
+                                "/app.html",
+                                "/register.html",
+                                "/login.html",
                                 "/",
                                 "/error",
                                 "/favicon.ico",
@@ -75,7 +78,6 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
         List<String> origins = Arrays.asList(allowedOrigins.split(","));
-        // When using "*", credentials must be false
         if (origins.size() == 1 && "*".equals(origins.get(0).trim())) {
             config.setAllowedOriginPatterns(List.of("*"));
             config.setAllowCredentials(false);
