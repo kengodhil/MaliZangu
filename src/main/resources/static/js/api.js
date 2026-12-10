@@ -1,4 +1,4 @@
-/* Mali Zangu shared API client */
+/* Mali Zangu API client */
 const API = {
   base: '',
   tokenKey: 'mz_token',
@@ -6,6 +6,7 @@ const API = {
 
   getToken() { return localStorage.getItem(this.tokenKey); },
   setAuth(token, user) {
+    if (!token) throw new Error('No access token received');
     localStorage.setItem(this.tokenKey, token);
     if (user) localStorage.setItem(this.userKey, JSON.stringify(user));
   },
@@ -17,6 +18,27 @@ const API = {
     try { return JSON.parse(localStorage.getItem(this.userKey) || 'null'); } catch { return null; }
   },
   isLoggedIn() { return !!this.getToken(); },
+
+  /** Backend returns ApiResponse { success, message, data: AuthResponse { accessToken, ... } } */
+  extractAuth(res) {
+    const payload = res?.data ?? res;
+    const token =
+      payload?.accessToken ||
+      payload?.access_token ||
+      payload?.token ||
+      res?.accessToken ||
+      res?.token;
+    if (!token) {
+      throw new Error((res && res.message) || 'Sign-in failed. Please try again.');
+    }
+    const user = {
+      userId: payload?.userId,
+      email: payload?.email,
+      fullName: payload?.fullName,
+      roles: payload?.roles || []
+    };
+    return { token, user };
+  },
 
   async request(path, options = {}) {
     const headers = Object.assign({}, options.headers || {});
@@ -32,7 +54,7 @@ const API = {
     try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }
 
     if (!res.ok) {
-      const msg = (data && (data.message || data.error)) || ('HTTP ' + res.status);
+      const msg = (data && (data.message || data.error)) || ('Request failed (' + res.status + ')');
       throw new Error(msg);
     }
     return data;
@@ -80,7 +102,7 @@ const API = {
 function showAlert(el, message, type) {
   if (!el) return;
   el.textContent = message;
-  el.className = 'alert show ' + (type || 'ok');
+  el.className = 'alert show ' + (type === 'error' || type === 'err' ? 'error' : 'ok');
 }
 
 function requireAuth() {

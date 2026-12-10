@@ -12,14 +12,14 @@
       <a class="brand" href="/">Mali <span>Zangu</span></a>
       <div>
         <h2>Welcome back to your portfolio.</h2>
-        <p>Sign in to manage properties, tenants, contracts, and the live map.</p>
+        <p>Sign in to manage properties, tenants, contracts, and your map.</p>
       </div>
-      <p style="color:#64748b;font-size:0.85rem">PropTech · Tanzania</p>
+      <p style="color:#64748b;font-size:0.85rem">Secure sign-in</p>
     </aside>
     <div class="auth-panel">
       <div class="auth-card">
         <h1>Sign in</h1>
-        <p class="lead">Use the email and password for your Mali Zangu account.</p>
+        <p class="lead">Enter your account email and password.</p>
         <div id="alert" class="alert"></div>
         <form id="loginForm">
           <label>Email</label>
@@ -41,9 +41,8 @@
       const fd = new FormData(e.target);
       try {
         const res = await API.login({ email: fd.get('email'), password: fd.get('password') });
-        const token = res.data?.token || res.token;
-        if (!token) throw new Error('No token returned');
-        API.setAuth(token);
+        const { token, user } = API.extractAuth(res);
+        API.setAuth(token, user);
         location.href = '/app.html';
       } catch (err) {
         showAlert(alertEl, err.message, 'error');

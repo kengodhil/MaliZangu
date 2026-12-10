@@ -11,15 +11,15 @@
     <aside class="auth-visual">
       <a class="brand" href="/">Mali <span>Zangu</span></a>
       <div>
-        <h2>Map every asset you manage.</h2>
-        <p>Create an account to register properties, upload media, and track tenancies.</p>
+        <h2>Start managing your assets today.</h2>
+        <p>Create an account to register properties, tenants, and contracts.</p>
       </div>
-      <p style="color:#64748b;font-size:0.85rem">Free to start · Secure JWT · Cloudinary CDN</p>
+      <p style="color:#64748b;font-size:0.85rem">Free to start</p>
     </aside>
     <div class="auth-panel">
       <div class="auth-card">
         <h1>Create account</h1>
-        <p class="lead">Takes less than a minute. No credit card required.</p>
+        <p class="lead">Takes less than a minute.</p>
         <div id="alert" class="alert"></div>
         <form id="registerForm">
           <label>Full name</label>
@@ -50,14 +50,9 @@
           phone: fd.get('phone') || null,
           password: fd.get('password')
         });
-        const token = res.data?.token || res.token;
-        if (token) {
-          API.setAuth(token);
-          location.href = '/app.html';
-        } else {
-          showAlert(alertEl, 'Account created. Please sign in.', 'ok');
-          setTimeout(() => location.href = '/login.html', 1200);
-        }
+        const { token, user } = API.extractAuth(res);
+        API.setAuth(token, user);
+        location.href = '/app.html';
       } catch (err) {
         showAlert(alertEl, err.message, 'error');
       }
