@@ -55,25 +55,38 @@ public class PropertyService {
     }
 
     @Transactional
-    public PropertyMediaResponse attachMedia(UUID propertyId, MultipartFile file, String kind) {
-        Property property = propertyRepository.findById(propertyId)
-                .orElseThrow(() -> new ResourceNotFoundException("Property not found: " + propertyId));
+    public PropertyMediaResponse attachUploadedMedia(UUID propertyId, MediaUploadResponse uploaded, String mediaType, String caption) {
+        if (!propertyRepository.existsById(propertyId)) {
+            throw new ResourceNotFoundException("Property not found: " + propertyId);
+        }
+        PropertyMedia m = new PropertyMedia();
+        m.setPropertyId(propertyId);
+        m.setCloudinaryId(uploaded.publicId());
+        m.setUrl(uploaded.url());
+        m.setSecureUrl(uploaded.secureUrl());
+        m.setMediaType(mediaType != null ? mediaType : "IMAGE");
+        m.setCaption(caption);
+        m.setSortOrder(0);
+        mediaRepository.save(m);
+        return PropertyMediaResponse.from(m);
+    }
 
-        MediaUploadResponse uploaded = mediaService.upload(file, kind);
-        PropertyMedia media = new PropertyMedia();
-        media.setPropertyId(property.getId());
-        media.setCloudinaryId(uploaded.publicId());
-        media.setUrl(uploaded.url());
-        media.setSecureUrl(uploaded.secureUrl());
-        media.setMediaType(uploaded.mediaType());
-        media.setSortOrder(mediaRepository.findByPropertyIdOrderBySortOrderAsc(propertyId).size());
-        media.setPrimary(media.getSortOrder() == 0);
-        mediaRepository.save(media);
-        return PropertyMediaResponse.from(media);
+    @Transactional
+    public PropertyMediaResponse uploadAndAttach(UUID propertyId, MultipartFile file, String kind, String caption) {
+        MediaUploadResponse uploaded = "video".equalsIgnoreCase(kind)
+                ? mediaService.uploadVideo(file)
+                : mediaService.uploadImage(file);
+        String type = "video".equalsIgnoreCase(kind) ? "VIDEO" : "IMAGE";
+        return attachUploadedMedia(propertyId, uploaded, type, caption);
     }
 
     @Transactional(readOnly = true)
-    public PropertyResponse get(UUID id) {
+    public List<PropertyResponse> listAll() {
+        return propertyRepository.findAll().stream().map(this::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PropertyResponse getById(UUID id) {
         Property property = propertyRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Property not found: " + id));
         return toResponse(property);
@@ -84,11 +97,6 @@ public class PropertyService {
         return propertyRepository.findByRegionIgnoreCase(region).stream()
                 .map(this::toResponse)
                 .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<PropertyResponse> listAll() {
-        return propertyRepository.findAll().stream().map(this::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
