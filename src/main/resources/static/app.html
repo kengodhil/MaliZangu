@@ -18,7 +18,7 @@
 
   <main class="container">
     <h1 class="page-title">Portfolio workspace</h1>
-    <p class="page-sub">Properties, tenants, contracts, and map — one place.</p>
+    <p class="page-sub">Manage your properties, tenants, and contracts in one place.</p>
     <div id="alert" class="alert"></div>
 
     <div class="tabs">
@@ -171,7 +171,7 @@
           <h2 style="margin:0">Portfolio map</h2>
           <button type="button" class="btn btn-ghost btn-sm" id="reloadMap">Refresh markers</button>
         </div>
-        <p class="muted" style="margin-top:0">Properties with GPS coordinates appear on the map.</p>
+        <p class="muted" style="margin-top:0">Select a marker to see property details.</p>
         <div id="map"></div>
       </div>
     </section>
@@ -179,6 +179,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="/js/api.js"></script>
+  <script src="/js/map-popup.js"></script>
   <script>
     if (!requireAuth()) throw new Error('auth');
 
@@ -341,8 +342,8 @@
           if (!f.geometry?.coordinates) return;
           const [lng, lat] = f.geometry.coordinates;
           const p = f.properties || {};
-          L.marker([lat, lng]).addTo(layer)
-            .bindPopup(`<strong>${esc(p.name)}</strong><br>${esc(p.referenceNumber)}<br>${esc([p.ward,p.district,p.region].filter(Boolean).join(', '))}`);
+          const html = mzPropertyPopupHtml(p, esc);
+          L.marker([lat, lng]).addTo(layer).bindPopup(html, { maxWidth: 280 });
         });
         if (feats.length) {
           const b = L.featureGroup(layer.getLayers()).getBounds();
