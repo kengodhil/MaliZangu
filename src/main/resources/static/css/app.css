@@ -537,3 +537,58 @@ tr:hover td { background: #fafbfc; }
     align-items: start;
   }
 }
+
+/* Leaflet property cards */
+.leaflet-popup-content-wrapper {
+  border-radius: 14px !important;
+  box-shadow: 0 12px 32px rgba(15,23,42,.18) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.leaflet-popup-content {
+  margin: 0 !important;
+  min-width: 220px;
+}
+.mz-map-card {
+  padding: 0.9rem 1rem 1rem;
+  font-family: var(--font);
+}
+.mz-map-card .ref {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--teal-dark);
+  margin-bottom: 0.25rem;
+}
+.mz-map-card .title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 0 0 0.35rem;
+  line-height: 1.25;
+}
+.mz-map-card .meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0.15rem 0;
+  line-height: 1.4;
+}
+.mz-map-card .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+.mz-map-card .tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: #e8f5f3;
+  color: var(--teal-dark);
+}
+.mz-map-card .tag.muted {
+  background: #f1f5f9;
+  color: var(--muted);
+}
