@@ -27,6 +27,7 @@
     <h1 class="page-title" data-i18n="workspace">Portfolio workspace</h1>
     <p class="page-sub" data-i18n="workspaceSub">Manage your properties, tenants, and contracts in one place.</p>
     <div id="alert" class="alert"></div>
+    <div id="pageLoadingBar" class="page-loading-bar" aria-hidden="true"><span></span></div>
 
     <div class="tabs">
       <button type="button" class="tab active" data-tab="home" data-i18n="tabHome">Overview</button>
@@ -43,7 +44,13 @@
             <span class="chip" id="assetCount">0</span>
           </div>
           <div class="home-list-body" id="assetOverview">
-            <p class="empty" data-i18n="loading">Loading…</p>
+            <div id="assetSkeleton" class="skeleton-list" aria-hidden="true">
+              <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
+              <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
+              <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
+              <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
+              <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
+            </div>
           </div>
           <div class="detail-strip" id="selectedDetail">
             <span data-i18n="selectAsset">Select an asset to see details</span>
@@ -53,7 +60,8 @@
           <div class="home-map-toolbar">
             <button type="button" class="btn btn-ghost btn-sm" id="reloadMap" data-i18n="refreshMap">Refresh</button>
           </div>
-          <div id="mapHome"></div>
+          <div id="mapSkeleton" class="skeleton skeleton-map" aria-hidden="true"></div>
+          <div id="mapHome" class="skeleton-hide"></div>
         </div>
       </div>
     </section>
@@ -123,7 +131,13 @@
         </div>
         <div class="card">
           <h2 data-i18n="yourProperties">Your properties</h2>
-          <div id="propertyList"><p class="empty" data-i18n="loading">Loading…</p></div>
+          <div id="propertyList">
+            <div class="skeleton-list" data-skeleton>
+              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
+              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
+              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -154,7 +168,13 @@
         </div>
         <div class="card">
           <h2 data-i18n="tenants">Tenants</h2>
-          <div id="tenantList"><p class="empty" data-i18n="loading">Loading…</p></div>
+          <div id="tenantList">
+            <div class="skeleton-list" data-skeleton>
+              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
+              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
+              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -187,7 +207,13 @@
         </div>
         <div class="card">
           <h2 data-i18n="contracts">Contracts</h2>
-          <div id="contractList"><p class="empty" data-i18n="loading">Loading…</p></div>
+          <div id="contractList">
+            <div class="skeleton-list" data-skeleton>
+              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
+              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
+              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
