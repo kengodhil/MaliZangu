@@ -1,4 +1,4 @@
-    if (!requireAuth()) throw new Error('auth');
+    if (!requireAuth()) { /* redirecting */ }
 
     /* ---------- i18n ---------- */
     const I18N = {
@@ -87,7 +87,6 @@
       });
     });
 
-    /* ---------- Theme ---------- */
     const themeToggle = document.getElementById('themeToggle');
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
@@ -107,7 +106,7 @@
     const alertEl = document.getElementById('alert');
     const user = API.getUser();
     document.getElementById('userLabel').textContent = user?.email || user?.fullName || 'Signed in';
-    document.getElementById('logoutBtn').onclick = () => { API.clearAuth(); location.href = '/login.html'; };
+    document.getElementById('logoutBtn').onclick = () => { API.clearAuth(); location.replace('/login.html'); };
 
     document.querySelectorAll('.tab').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -175,7 +174,7 @@
 
     async function loadProperties() {
       const res = await API.listProperties();
-      const list = res.data || res || [];
+      const list = Array.isArray(res) ? res : (Array.isArray(res && res.data) ? res.data : []);
       const el = document.getElementById('propertyList');
       const sel = document.getElementById('contractProperty');
       sel.innerHTML = '<option value="">—</option>';
@@ -196,7 +195,7 @@
 
     async function loadTenants() {
       const res = await API.listTenants();
-      const list = res.data || res || [];
+      const list = Array.isArray(res) ? res : (Array.isArray(res && res.data) ? res.data : []);
       const el = document.getElementById('tenantList');
       const sel = document.getElementById('contractTenant');
       sel.innerHTML = '<option value="">—</option>';
@@ -213,7 +212,7 @@
 
     async function loadContracts() {
       const res = await API.listContracts();
-      const list = res.data || res || [];
+      const list = Array.isArray(res) ? res : (Array.isArray(res && res.data) ? res.data : []);
       const el = document.getElementById('contractList');
       if (!list.length) {
         el.innerHTML = `<p class="empty">${esc(t('noContracts'))}</p>`;
@@ -339,9 +338,28 @@
 
     (async () => {
       try {
-        await loadProperties();
-        await loadTenants();
-        await loadContracts();
+        const ok = await API.validateSession();
+        if (!ok) {
+          location.replace('/login.html');
+          return;
+        }
+        const userNow = API.getUser();
+        if (userNow) {
+          document.getElementById('userLabel').textContent = userNow.email || userNow.fullName || 'Signed in';
+        }
+        const results = await Promise.allSettled([
+          loadProperties(),
+          loadTenants(),
+          loadContracts()
+        ]);
+        results.forEach(r => {
+          if (r.status === 'rejected') {
+            console.error(r.reason);
+            showAlert(alertEl, (r.reason && r.reason.message) || 'Failed to load some data', 'error');
+          }
+        });
         initMap();
-      } catch (err) { showAlert(alertEl, err.message, 'error'); }
+      } catch (err) {
+        showAlert(alertEl, err.message || 'Failed to load workspace', 'error');
+      }
     })();
