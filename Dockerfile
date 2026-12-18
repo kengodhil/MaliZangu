@@ -1,5 +1,5 @@
 # Multi-stage build optimized for Render
-# cache-bust: 2026-12-10-login-map-market
+# cache-bust: 2026-12-18-home-map-i18n
 FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 
