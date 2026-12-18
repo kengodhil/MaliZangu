@@ -1,5 +1,5 @@
 # Multi-stage build optimized for Render
-# cache-bust: 2026-12-18-auth-secure-fast
+# cache-bust: 2026-12-18-skeleton-ui
 FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 
