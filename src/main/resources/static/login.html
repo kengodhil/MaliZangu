@@ -26,7 +26,7 @@
           <input type="email" name="email" required autocomplete="username" placeholder="you@company.co.tz" />
           <label>Password</label>
           <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
-          <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+          <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Sign in</button>
         </form>
         <p class="auth-footer">No account? <a href="/register.html">Create one</a></p>
       </div>
@@ -34,18 +34,31 @@
   </div>
   <script src="/js/api.js"></script>
   <script>
-    if (API.isLoggedIn()) location.href = '/app.html';
+    (async () => {
+      if (API.isLoggedIn()) {
+        const ok = await API.validateSession();
+        if (ok) location.replace('/app.html');
+      }
+    })();
+
     const alertEl = document.getElementById('alert');
+    const loginBtn = document.getElementById('loginBtn');
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      loginBtn.disabled = true;
       const fd = new FormData(e.target);
       try {
-        const res = await API.login({ email: fd.get('email'), password: fd.get('password') });
+        API.clearAuth();
+        const res = await API.login({
+          email: String(fd.get('email') || '').trim(),
+          password: fd.get('password')
+        });
         const { token, user } = API.extractAuth(res);
         API.setAuth(token, user);
-        location.href = '/app.html';
+        location.replace('/app.html');
       } catch (err) {
-        showAlert(alertEl, err.message, 'error');
+        showAlert(alertEl, err.message || 'Sign-in failed', 'error');
+        loginBtn.disabled = false;
       }
     });
   </script>

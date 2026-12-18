@@ -30,7 +30,7 @@
           <input name="phone" placeholder="+255 7XX XXX XXX" autocomplete="tel" />
           <label>Password</label>
           <input type="password" name="password" required minlength="8" placeholder="Min. 8 characters" autocomplete="new-password" />
-          <button class="btn btn-primary btn-block" type="submit">Create account</button>
+          <button class="btn btn-primary btn-block" type="submit" id="registerBtn">Create account</button>
         </form>
         <p class="auth-footer">Already registered? <a href="/login.html">Sign in</a></p>
       </div>
@@ -38,23 +38,33 @@
   </div>
   <script src="/js/api.js"></script>
   <script>
-    if (API.isLoggedIn()) location.href = '/app.html';
+    (async () => {
+      if (API.isLoggedIn()) {
+        const ok = await API.validateSession();
+        if (ok) location.replace('/app.html');
+      }
+    })();
+
     const alertEl = document.getElementById('alert');
+    const registerBtn = document.getElementById('registerBtn');
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      registerBtn.disabled = true;
       const fd = new FormData(e.target);
       try {
+        API.clearAuth();
         const res = await API.register({
-          fullName: fd.get('fullName'),
-          email: fd.get('email'),
+          fullName: String(fd.get('fullName') || '').trim(),
+          email: String(fd.get('email') || '').trim(),
           phone: fd.get('phone') || null,
           password: fd.get('password')
         });
         const { token, user } = API.extractAuth(res);
         API.setAuth(token, user);
-        location.href = '/app.html';
+        location.replace('/app.html');
       } catch (err) {
-        showAlert(alertEl, err.message, 'error');
+        showAlert(alertEl, err.message || 'Registration failed', 'error');
+        registerBtn.disabled = false;
       }
     });
   </script>

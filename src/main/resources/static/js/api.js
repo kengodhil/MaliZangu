@@ -1,4 +1,4 @@
-/* Mali Zangu API client */
+/* Mali Zangu API client — JWT on every request */
 const API = {
   base: '',
   tokenKey: 'mz_token',
@@ -19,23 +19,19 @@ const API = {
   },
   isLoggedIn() { return !!this.getToken(); },
 
-  /** Backend returns ApiResponse { success, message, data: AuthResponse { accessToken, ... } } */
   extractAuth(res) {
-    const payload = res?.data ?? res;
+    const payload = res && (res.data != null ? res.data : res);
     const token =
-      payload?.accessToken ||
-      payload?.access_token ||
-      payload?.token ||
-      res?.accessToken ||
-      res?.token;
+      (payload && (payload.accessToken || payload.access_token || payload.token)) ||
+      (res && (res.accessToken || res.token));
     if (!token) {
       throw new Error((res && res.message) || 'Sign-in failed. Please try again.');
     }
     const user = {
-      userId: payload?.userId,
-      email: payload?.email,
-      fullName: payload?.fullName,
-      roles: payload?.roles || []
+      userId: payload.userId,
+      email: payload.email,
+      fullName: payload.fullName,
+      roles: payload.roles || []
     };
     return { token, user };
   },
@@ -48,16 +44,44 @@ const API = {
     const token = this.getToken();
     if (token) headers['Authorization'] = 'Bearer ' + token;
 
-    const res = await fetch(this.base + path, { ...options, headers });
+    const res = await fetch(this.base + path, { ...options, headers, cache: options.cache || 'no-store' });
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }
 
+    if (res.status === 401 || res.status === 403) {
+      this.clearAuth();
+      if (!location.pathname.endsWith('/login.html') && !location.pathname.endsWith('/register.html')) {
+        location.replace('/login.html');
+      }
+      throw new Error((data && data.message) || 'Session expired. Please sign in again.');
+    }
+
     if (!res.ok) {
       const msg = (data && (data.message || data.error)) || ('Request failed (' + res.status + ')');
-      throw new Error(msg);
+      throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
     }
     return data;
+  },
+
+  async validateSession() {
+    if (!this.getToken()) return false;
+    try {
+      const res = await this.request('/api/v1/auth/me');
+      const profile = res.data || res;
+      if (profile && (profile.email || profile.fullName)) {
+        this.setAuth(this.getToken(), {
+          userId: profile.id || profile.userId,
+          email: profile.email,
+          fullName: profile.fullName,
+          roles: profile.roles || []
+        });
+      }
+      return true;
+    } catch {
+      this.clearAuth();
+      return false;
+    }
   },
 
   register(body) {
@@ -107,7 +131,7 @@ function showAlert(el, message, type) {
 
 function requireAuth() {
   if (!API.isLoggedIn()) {
-    window.location.href = '/login.html';
+    location.replace('/login.html');
     return false;
   }
   return true;
