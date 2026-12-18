@@ -1,6 +1,5 @@
     if (!requireAuth()) { /* redirecting */ }
 
-    /* ---------- i18n ---------- */
     const I18N = {
       en: {
         logout: 'Logout', workspace: 'Portfolio workspace', workspaceSub: 'Manage your properties, tenants, and contracts in one place.',
@@ -102,6 +101,26 @@
     });
 
     applyI18n();
+
+    function setPageLoading(on) {
+      const bar = document.getElementById('pageLoadingBar');
+      if (bar) bar.classList.toggle('skeleton-hide', !on);
+    }
+    function hideMapSkeleton() {
+      const sk = document.getElementById('mapSkeleton');
+      const mapEl = document.getElementById('mapHome');
+      if (sk) sk.classList.add('skeleton-hide');
+      if (mapEl) mapEl.classList.remove('skeleton-hide');
+      if (map) setTimeout(() => map.invalidateSize(), 80);
+    }
+    function showListSkeleton(containerId, rows = 3) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const cards = Array.from({ length: rows }, () =>
+        `<div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>`
+      ).join('');
+      el.innerHTML = `<div class="skeleton-list" data-skeleton>${cards}</div>`;
+    }
 
     const alertEl = document.getElementById('alert');
     const user = API.getUser();
@@ -289,6 +308,7 @@
 
     let map, layer;
     function initMap() {
+      hideMapSkeleton();
       if (!map) {
         map = L.map('mapHome').setView([-6.369, 34.888], 6);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -337,6 +357,7 @@
     document.getElementById('reloadMap').onclick = loadMapMarkers;
 
     (async () => {
+      setPageLoading(true);
       try {
         const ok = await API.validateSession();
         if (!ok) {
@@ -361,5 +382,10 @@
         initMap();
       } catch (err) {
         showAlert(alertEl, err.message || 'Failed to load workspace', 'error');
+        const ao = document.getElementById('assetOverview');
+        if (ao) ao.innerHTML = `<p class="empty">${esc(err.message || 'Error')}</p>`;
+        hideMapSkeleton();
+      } finally {
+        setPageLoading(false);
       }
     })();
