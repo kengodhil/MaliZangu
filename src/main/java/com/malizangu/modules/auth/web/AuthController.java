@@ -44,6 +44,9 @@ public class AuthController {
     @GetMapping("/me")
     @Operation(summary = "Current authenticated user profile")
     public ApiResponse<UserProfileResponse> me(@AuthenticationPrincipal UserDetails principal) {
+        if (principal == null) {
+            throw new org.springframework.security.access.AccessDeniedException("Not authenticated");
+        }
         return ApiResponse.ok(authService.me(principal.getUsername()));
     }
 }
