@@ -1,45 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dashboard — Mali Zangu</title>
   <link rel="stylesheet" href="/css/app.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
 <body class="app-shell">
   <nav class="nav">
     <a class="brand" href="/">Mali <span>Zangu</span></a>
-    <div class="nav-links">
+    <div class="nav-controls">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="sw" title="Kiswahili">SW</button>
+        <button type="button" data-lang="en" class="active" title="English">ENG</button>
+        <button type="button" data-lang="ru" title="Русский">RU</button>
+      </div>
+      <button type="button" class="theme-toggle" id="themeToggle" title="Theme" aria-label="Toggle theme">◐</button>
       <span id="userLabel" style="color:#94a3b8;font-size:0.88rem"></span>
-      <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn" data-i18n="logout">Logout</button>
     </div>
   </nav>
 
-  <main class="container">
-    <h1 class="page-title">Portfolio workspace</h1>
-    <p class="page-sub">Manage your properties, tenants, and contracts in one place.</p>
+  <main class="container" style="max-width:1400px">
+    <h1 class="page-title" data-i18n="workspace">Portfolio workspace</h1>
+    <p class="page-sub" data-i18n="workspaceSub">Manage your properties, tenants, and contracts in one place.</p>
     <div id="alert" class="alert"></div>
 
     <div class="tabs">
-      <button type="button" class="tab active" data-tab="properties">Properties</button>
-      <button type="button" class="tab" data-tab="tenants">Tenants</button>
-      <button type="button" class="tab" data-tab="contracts">Contracts</button>
-      <button type="button" class="tab" data-tab="map">Map</button>
+      <button type="button" class="tab active" data-tab="home" data-i18n="tabHome">Overview</button>
+      <button type="button" class="tab" data-tab="properties" data-i18n="tabProperties">Properties</button>
+      <button type="button" class="tab" data-tab="tenants" data-i18n="tabTenants">Tenants</button>
+      <button type="button" class="tab" data-tab="contracts" data-i18n="tabContracts">Contracts</button>
     </div>
 
-    <section id="panel-properties" class="panel active">
+    <section id="panel-home" class="panel active">
+      <div class="home-split">
+        <aside class="home-list-pane">
+          <div class="home-list-head">
+            <h2 data-i18n="assetsTitle">Assets</h2>
+            <span class="chip" id="assetCount">0</span>
+          </div>
+          <div class="home-list-body" id="assetOverview">
+            <p class="empty" data-i18n="loading">Loading…</p>
+          </div>
+          <div class="detail-strip" id="selectedDetail">
+            <span data-i18n="selectAsset">Select an asset to see details</span>
+          </div>
+        </aside>
+        <div class="home-map-pane">
+          <div class="home-map-toolbar">
+            <button type="button" class="btn btn-ghost btn-sm" id="reloadMap" data-i18n="refreshMap">Refresh</button>
+          </div>
+          <div id="mapHome"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-properties" class="panel">
       <div class="stack-cards split">
         <div class="card">
-          <h2>Register property</h2>
+          <h2 data-i18n="registerProperty">Register property</h2>
           <form id="propertyForm">
             <div class="grid-2">
               <div>
-                <label>Name *</label>
+                <label data-i18n="name">Name *</label>
                 <input name="name" required placeholder="Mikocheni Apartments" />
               </div>
               <div>
-                <label>Category *</label>
+                <label data-i18n="category">Category *</label>
                 <select name="category" required>
                   <option value="APARTMENT_BUILDING">Apartment building</option>
                   <option value="RESIDENTIAL">Residential</option>
@@ -53,50 +83,47 @@
                 </select>
               </div>
             </div>
-            <label>Description</label>
-            <textarea name="description" placeholder="Short description of the asset"></textarea>
-
-            <h3>Location hierarchy</h3>
+            <label data-i18n="description">Description</label>
+            <textarea name="description"></textarea>
+            <h3 data-i18n="locationHierarchy">Location hierarchy</h3>
             <div class="grid-3">
-              <div><label>City</label><input name="city" placeholder="Dar es Salaam" /></div>
-              <div><label>Region</label><input name="region" placeholder="Dar es Salaam" /></div>
-              <div><label>District</label><input name="district" placeholder="Kinondoni" /></div>
-              <div><label>Ward</label><input name="ward" placeholder="Mikocheni" /></div>
-              <div><label>Street</label><input name="street" placeholder="Old Bagamoyo Rd" /></div>
-              <div><label>Road</label><input name="road" placeholder="Access road" /></div>
+              <div><label data-i18n="city">City</label><input name="city" placeholder="Dar es Salaam" /></div>
+              <div><label data-i18n="region">Region</label><input name="region" placeholder="Dar es Salaam" /></div>
+              <div><label data-i18n="district">District</label><input name="district" placeholder="Kinondoni" /></div>
+              <div><label data-i18n="ward">Ward</label><input name="ward" placeholder="Mikocheni" /></div>
+              <div><label data-i18n="street">Street</label><input name="street" /></div>
+              <div><label data-i18n="road">Road</label><input name="road" /></div>
             </div>
-            <label>Physical address</label>
-            <input name="physicalAddress" placeholder="Plot 12, Block B" />
+            <label data-i18n="physicalAddress">Physical address</label>
+            <input name="physicalAddress" />
             <div class="grid-2">
-              <div><label>Latitude</label><input name="latitude" type="number" step="any" placeholder="-6.765" /></div>
-              <div><label>Longitude</label><input name="longitude" type="number" step="any" placeholder="39.250" /></div>
+              <div><label data-i18n="latitude">Latitude</label><input name="latitude" type="number" step="any" /></div>
+              <div><label data-i18n="longitude">Longitude</label><input name="longitude" type="number" step="any" /></div>
             </div>
-
-            <h3>Measurement</h3>
+            <h3 data-i18n="measurement">Measurement</h3>
             <div class="grid-2">
-              <div><label>Size value</label><input name="sizeValue" type="number" step="0.01" placeholder="1200" /></div>
+              <div><label data-i18n="sizeValue">Size value</label><input name="sizeValue" type="number" step="0.01" /></div>
               <div>
-                <label>Size unit</label>
+                <label data-i18n="sizeUnit">Size unit</label>
                 <select name="sizeUnit">
-                  <option value="SQM">Square metres (SQM)</option>
+                  <option value="SQM">SQM</option>
                   <option value="ACRE">Acre</option>
                   <option value="HA">Hectare</option>
-                  <option value="SQFT">Square feet</option>
+                  <option value="SQFT">SQFT</option>
                 </select>
               </div>
             </div>
-
-            <h3>Media (after save)</h3>
+            <h3 data-i18n="media">Media</h3>
             <div class="grid-2">
-              <div><label>Pictures</label><input type="file" id="propImages" accept="image/*" multiple /></div>
-              <div><label>Video</label><input type="file" id="propVideo" accept="video/*" /></div>
+              <div><label data-i18n="pictures">Pictures</label><input type="file" id="propImages" accept="image/*" multiple /></div>
+              <div><label data-i18n="video">Video</label><input type="file" id="propVideo" accept="video/*" /></div>
             </div>
-            <button class="btn btn-primary" type="submit">Save property</button>
+            <button class="btn btn-primary" type="submit" data-i18n="saveProperty">Save property</button>
           </form>
         </div>
         <div class="card">
-          <h2>Your properties</h2>
-          <div id="propertyList"><p class="empty">Loading…</p></div>
+          <h2 data-i18n="yourProperties">Your properties</h2>
+          <div id="propertyList"><p class="empty" data-i18n="loading">Loading…</p></div>
         </div>
       </div>
     </section>
@@ -104,30 +131,30 @@
     <section id="panel-tenants" class="panel">
       <div class="stack-cards split">
         <div class="card">
-          <h2>Add tenant</h2>
+          <h2 data-i18n="addTenant">Add tenant</h2>
           <form id="tenantForm">
             <div class="grid-2">
-              <div><label>Full name *</label><input name="fullName" required placeholder="John Mwangi" /></div>
-              <div><label>Email</label><input type="email" name="email" placeholder="tenant@email.com" /></div>
-              <div><label>Phone</label><input name="phone" placeholder="+255 …" /></div>
-              <div><label>ID type</label><input name="idType" placeholder="NIDA / Passport" /></div>
-              <div><label>ID number</label><input name="idNumber" /></div>
-              <div><label>Emergency contact</label><input name="emergencyContact" /></div>
+              <div><label data-i18n="fullName">Full name *</label><input name="fullName" required /></div>
+              <div><label data-i18n="email">Email</label><input type="email" name="email" /></div>
+              <div><label data-i18n="phone">Phone</label><input name="phone" /></div>
+              <div><label data-i18n="idType">ID type</label><input name="idType" /></div>
+              <div><label data-i18n="idNumber">ID number</label><input name="idNumber" /></div>
+              <div><label data-i18n="emergencyContact">Emergency contact</label><input name="emergencyContact" /></div>
             </div>
-            <label>Address</label>
-            <input name="address" placeholder="Street / plot" />
+            <label data-i18n="address">Address</label>
+            <input name="address" />
             <div class="grid-2">
-              <div><label>City</label><input name="city" /></div>
-              <div><label>Region</label><input name="region" /></div>
+              <div><label data-i18n="city">City</label><input name="city" /></div>
+              <div><label data-i18n="region">Region</label><input name="region" /></div>
             </div>
-            <label>Notes</label>
+            <label data-i18n="notes">Notes</label>
             <textarea name="notes"></textarea>
-            <button class="btn btn-primary" type="submit">Save tenant</button>
+            <button class="btn btn-primary" type="submit" data-i18n="saveTenant">Save tenant</button>
           </form>
         </div>
         <div class="card">
-          <h2>Tenants</h2>
-          <div id="tenantList"><p class="empty">Loading…</p></div>
+          <h2 data-i18n="tenants">Tenants</h2>
+          <div id="tenantList"><p class="empty" data-i18n="loading">Loading…</p></div>
         </div>
       </div>
     </section>
@@ -135,231 +162,39 @@
     <section id="panel-contracts" class="panel">
       <div class="stack-cards split">
         <div class="card">
-          <h2>New contract</h2>
+          <h2 data-i18n="newContract">New contract</h2>
           <form id="contractForm">
             <div class="grid-2">
               <div>
-                <label>Tenant *</label>
+                <label data-i18n="tenant">Tenant *</label>
                 <select name="tenantId" id="contractTenant" required></select>
               </div>
               <div>
-                <label>Property *</label>
+                <label data-i18n="property">Property *</label>
                 <select name="propertyId" id="contractProperty" required></select>
               </div>
-              <div><label>Start date *</label><input type="date" name="startDate" required /></div>
-              <div><label>End date</label><input type="date" name="endDate" /></div>
-              <div><label>Monthly rent (TZS) *</label><input type="number" name="monthlyRent" step="0.01" required /></div>
-              <div><label>Security deposit</label><input type="number" name="securityDeposit" step="0.01" /></div>
+              <div><label data-i18n="startDate">Start date *</label><input type="date" name="startDate" required /></div>
+              <div><label data-i18n="endDate">End date</label><input type="date" name="endDate" /></div>
+              <div><label data-i18n="monthlyRent">Monthly rent (TZS) *</label><input type="number" name="monthlyRent" step="0.01" required /></div>
+              <div><label data-i18n="deposit">Security deposit</label><input type="number" name="securityDeposit" step="0.01" /></div>
             </div>
-            <label>Terms summary</label>
+            <label data-i18n="terms">Terms summary</label>
             <textarea name="termsSummary"></textarea>
-            <label>Signed document (PDF / image)</label>
+            <label data-i18n="signedDoc">Signed document</label>
             <input type="file" id="contractFile" accept=".pdf,image/*" />
-            <button class="btn btn-primary" type="submit">Save contract</button>
+            <button class="btn btn-primary" type="submit" data-i18n="saveContract">Save contract</button>
           </form>
         </div>
         <div class="card">
-          <h2>Contracts</h2>
-          <div id="contractList"><p class="empty">Loading…</p></div>
+          <h2 data-i18n="contracts">Contracts</h2>
+          <div id="contractList"><p class="empty" data-i18n="loading">Loading…</p></div>
         </div>
-      </div>
-    </section>
-
-    <section id="panel-map" class="panel">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:0.75rem">
-          <h2 style="margin:0">Portfolio map</h2>
-          <button type="button" class="btn btn-ghost btn-sm" id="reloadMap">Refresh markers</button>
-        </div>
-        <p class="muted" style="margin-top:0">Select a marker to see property details.</p>
-        <div id="map"></div>
       </div>
     </section>
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="/js/api.js"></script>
-  <script src="/js/map-popup.js"></script>
-  <script>
-    if (!requireAuth()) throw new Error('auth');
-
-    const alertEl = document.getElementById('alert');
-    const user = API.getUser();
-    document.getElementById('userLabel').textContent = user?.email || user?.fullName || 'Signed in';
-    document.getElementById('logoutBtn').onclick = () => { API.clearAuth(); location.href = '/login.html'; };
-
-    document.querySelectorAll('.tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
-        if (btn.dataset.tab === 'map') setTimeout(initMap, 50);
-      });
-    });
-
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-
-    async function loadProperties() {
-      const res = await API.listProperties();
-      const list = res.data || res || [];
-      const el = document.getElementById('propertyList');
-      const sel = document.getElementById('contractProperty');
-      sel.innerHTML = '<option value="">Select property</option>';
-      if (!list.length) {
-        el.innerHTML = '<p class="empty">No properties yet. Register one on the left.</p>';
-        return;
-      }
-      el.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Ref</th><th>Name</th><th>Location</th><th>Size</th></tr></thead><tbody>' +
-        list.map(p => {
-          sel.innerHTML += `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.referenceNumber)})</option>`;
-          const loc = [p.ward, p.district, p.city || p.region].filter(Boolean).join(', ');
-          const size = p.sizeValue ? `${p.sizeValue} ${p.sizeUnit || 'SQM'}` : '—';
-          return `<tr><td><span class="chip">${esc(p.referenceNumber)}</span></td><td><strong>${esc(p.name)}</strong><br><span class="muted">${esc(p.category)}</span></td><td>${esc(loc) || '—'}</td><td>${esc(size)}</td></tr>`;
-        }).join('') + '</tbody></table></div>';
-    }
-
-    async function loadTenants() {
-      const res = await API.listTenants();
-      const list = res.data || res || [];
-      const el = document.getElementById('tenantList');
-      const sel = document.getElementById('contractTenant');
-      sel.innerHTML = '<option value="">Select tenant</option>';
-      if (!list.length) {
-        el.innerHTML = '<p class="empty">No tenants yet.</p>';
-        return;
-      }
-      el.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>City</th></tr></thead><tbody>' +
-        list.map(t => {
-          sel.innerHTML += `<option value="${esc(t.id)}">${esc(t.fullName)}</option>`;
-          return `<tr><td><strong>${esc(t.fullName)}</strong></td><td>${esc(t.phone || t.email || '—')}</td><td>${esc(t.city || '—')}</td></tr>`;
-        }).join('') + '</tbody></table></div>';
-    }
-
-    async function loadContracts() {
-      const res = await API.listContracts();
-      const list = res.data || res || [];
-      const el = document.getElementById('contractList');
-      if (!list.length) {
-        el.innerHTML = '<p class="empty">No contracts yet.</p>';
-        return;
-      }
-      el.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Period</th><th>Rent</th><th>Status</th><th>Doc</th></tr></thead><tbody>' +
-        list.map(c => {
-          const doc = c.documentUrl ? `<a href="${esc(c.documentUrl)}" target="_blank" rel="noopener">View</a>` : '—';
-          return `<tr><td>${esc(c.startDate)} → ${esc(c.endDate || 'open')}</td><td>${esc(c.monthlyRent)} ${esc(c.currency || 'TZS')}</td><td><span class="chip">${esc(c.status || 'ACTIVE')}</span></td><td>${doc}</td></tr>`;
-        }).join('') + '</tbody></table></div>';
-    }
-
-    document.getElementById('propertyForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const body = {
-        name: fd.get('name'),
-        category: fd.get('category'),
-        description: fd.get('description') || null,
-        city: fd.get('city') || null,
-        region: fd.get('region') || null,
-        district: fd.get('district') || null,
-        ward: fd.get('ward') || null,
-        street: fd.get('street') || null,
-        road: fd.get('road') || null,
-        physicalAddress: fd.get('physicalAddress') || null,
-        latitude: fd.get('latitude') ? Number(fd.get('latitude')) : null,
-        longitude: fd.get('longitude') ? Number(fd.get('longitude')) : null,
-        sizeValue: fd.get('sizeValue') ? Number(fd.get('sizeValue')) : null,
-        sizeUnit: fd.get('sizeUnit') || 'SQM'
-      };
-      try {
-        const res = await API.createProperty(body);
-        const id = res.data?.id || res.id;
-        const images = document.getElementById('propImages').files;
-        for (const f of images) await API.uploadPropertyMedia(id, f, 'image');
-        const video = document.getElementById('propVideo').files[0];
-        if (video) await API.uploadPropertyMedia(id, video, 'video');
-        showAlert(alertEl, 'Property saved' + (images.length || video ? ' with media' : ''), 'ok');
-        e.target.reset();
-        await loadProperties();
-      } catch (err) { showAlert(alertEl, err.message, 'error'); }
-    });
-
-    document.getElementById('tenantForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const body = Object.fromEntries(fd.entries());
-      Object.keys(body).forEach(k => { if (body[k] === '') body[k] = null; });
-      try {
-        await API.createTenant(body);
-        showAlert(alertEl, 'Tenant saved', 'ok');
-        e.target.reset();
-        await loadTenants();
-      } catch (err) { showAlert(alertEl, err.message, 'error'); }
-    });
-
-    document.getElementById('contractForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const body = {
-        tenantId: fd.get('tenantId'),
-        propertyId: fd.get('propertyId'),
-        startDate: fd.get('startDate'),
-        endDate: fd.get('endDate') || null,
-        monthlyRent: Number(fd.get('monthlyRent')),
-        securityDeposit: fd.get('securityDeposit') ? Number(fd.get('securityDeposit')) : null,
-        termsSummary: fd.get('termsSummary') || null,
-        currency: 'TZS'
-      };
-      try {
-        const res = await API.createContract(body);
-        const file = document.getElementById('contractFile').files[0];
-        if (file) await API.uploadContractDoc(res.data?.id || res.id, file);
-        showAlert(alertEl, 'Contract saved' + (file ? ' with document' : ''), 'ok');
-        e.target.reset();
-        await loadContracts();
-      } catch (err) { showAlert(alertEl, err.message, 'error'); }
-    });
-
-    let map, layer;
-    function initMap() {
-      if (!map) {
-        map = L.map('map').setView([-6.369, 34.888], 6);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap'
-        }).addTo(map);
-        layer = L.layerGroup().addTo(map);
-      }
-      setTimeout(() => map.invalidateSize(), 100);
-      loadMapMarkers();
-    }
-    async function loadMapMarkers() {
-      try {
-        const geo = await API.geojson();
-        layer.clearLayers();
-        const feats = (geo.features || geo.data?.features || []);
-        feats.forEach(f => {
-          if (!f.geometry?.coordinates) return;
-          const [lng, lat] = f.geometry.coordinates;
-          const p = f.properties || {};
-          const html = mzPropertyPopupHtml(p, esc);
-          L.marker([lat, lng]).addTo(layer).bindPopup(html, { maxWidth: 280 });
-        });
-        if (feats.length) {
-          const b = L.featureGroup(layer.getLayers()).getBounds();
-          if (b.isValid()) map.fitBounds(b.pad(0.2));
-        }
-      } catch (err) { showAlert(alertEl, err.message, 'error'); }
-    }
-    document.getElementById('reloadMap').onclick = loadMapMarkers;
-
-    (async () => {
-      try {
-        await loadProperties();
-        await loadTenants();
-        await loadContracts();
-      } catch (err) { showAlert(alertEl, err.message, 'error'); }
-    })();
-  </script>
+  <script src="/js/app-dashboard.js"></script>
 </body>
 </html>
