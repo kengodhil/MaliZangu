@@ -58,22 +58,29 @@ public class PropertyService {
     }
 
     @Transactional
+    public PropertyMediaResponse attachUploadedMedia(UUID propertyId, MediaUploadResponse uploaded, String mediaType, String caption) {
+        if (!propertyRepository.existsById(propertyId)) {
+            throw new ResourceNotFoundException("Property not found: " + propertyId);
+        }
+        PropertyMedia m = new PropertyMedia();
+        m.setPropertyId(propertyId);
+        m.setCloudinaryId(uploaded.publicId());
+        m.setUrl(uploaded.url());
+        m.setSecureUrl(uploaded.secureUrl());
+        m.setMediaType(mediaType != null ? mediaType : "IMAGE");
+        m.setCaption(caption);
+        m.setSortOrder(0);
+        mediaRepository.save(m);
+        return PropertyMediaResponse.from(m);
+    }
+
+    @Transactional
     public PropertyMediaResponse uploadAndAttach(UUID propertyId, MultipartFile file, String kind, String caption) {
-        Property property = propertyRepository.findById(propertyId)
-                .orElseThrow(() -> new ResourceNotFoundException("Property not found: " + propertyId));
-        MediaUploadResponse uploaded = mediaService.upload(file, kind);
-        PropertyMedia media = new PropertyMedia();
-        media.setProperty(property);
-        media.setKind(kind != null ? kind : "image");
-        media.setPublicId(uploaded.publicId());
-        media.setUrl(uploaded.url());
-        media.setSecureUrl(uploaded.secureUrl());
-        media.setFormat(uploaded.format());
-        media.setBytes(uploaded.bytes());
-        media.setCaption(caption);
-        media.setSortOrder(0);
-        mediaRepository.save(media);
-        return PropertyMediaResponse.from(media);
+        MediaUploadResponse uploaded = "video".equalsIgnoreCase(kind)
+                ? mediaService.uploadVideo(file)
+                : mediaService.uploadImage(file);
+        String type = "video".equalsIgnoreCase(kind) ? "VIDEO" : "IMAGE";
+        return attachUploadedMedia(propertyId, uploaded, type, caption);
     }
 
     @Transactional(readOnly = true)
@@ -188,7 +195,7 @@ public class PropertyService {
     }
 
     private static String escape(String s) {
-        return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\\\"");
+        return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     private static String nullToEmpty(String s) {
