@@ -4,6 +4,7 @@ import com.malizangu.common.api.ApiResponse;
 import com.malizangu.modules.auth.dto.AuthResponse;
 import com.malizangu.modules.auth.dto.LoginRequest;
 import com.malizangu.modules.auth.dto.RegisterRequest;
+import com.malizangu.modules.auth.dto.UpdateProfileRequest;
 import com.malizangu.modules.auth.dto.UserProfileResponse;
 import com.malizangu.modules.auth.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -48,5 +50,17 @@ public class AuthController {
             throw new org.springframework.security.access.AccessDeniedException("Not authenticated");
         }
         return ApiResponse.ok(authService.me(principal.getUsername()));
+    }
+
+    @PutMapping("/me")
+    @Operation(summary = "Update current user profile")
+    public ApiResponse<UserProfileResponse> updateMe(
+            @AuthenticationPrincipal UserDetails principal,
+            @Valid @RequestBody UpdateProfileRequest request
+    ) {
+        if (principal == null) {
+            throw new org.springframework.security.access.AccessDeniedException("Not authenticated");
+        }
+        return ApiResponse.ok("Profile updated", authService.updateProfile(principal.getUsername(), request));
     }
 }

@@ -7,6 +7,7 @@ import com.malizangu.modules.auth.domain.UserStatus;
 import com.malizangu.modules.auth.dto.AuthResponse;
 import com.malizangu.modules.auth.dto.LoginRequest;
 import com.malizangu.modules.auth.dto.RegisterRequest;
+import com.malizangu.modules.auth.dto.UpdateProfileRequest;
 import com.malizangu.modules.auth.dto.UserProfileResponse;
 import com.malizangu.modules.auth.repository.RoleRepository;
 import com.malizangu.modules.auth.repository.UserRepository;
@@ -75,6 +76,20 @@ public class AuthService {
         List<String> roles = user.getRoles().stream().map(Role::getCode).toList();
         String token = jwtService.generateToken(principal, roles);
         return AuthResponse.bearer(token, user.getId(), user.getEmail(), user.getFullName(), roles);
+    }
+
+    @Transactional
+    public UserProfileResponse updateProfile(String email, UpdateProfileRequest request) {
+        User user = userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new BusinessException("User not found"));
+        if (request.fullName() != null && !request.fullName().isBlank()) {
+            user.setFullName(request.fullName().trim());
+        }
+        if (request.phone() != null) {
+            user.setPhone(request.phone().isBlank() ? null : request.phone().trim());
+        }
+        userRepository.save(user);
+        return me(user.getEmail());
     }
 
     @Transactional(readOnly = true)
