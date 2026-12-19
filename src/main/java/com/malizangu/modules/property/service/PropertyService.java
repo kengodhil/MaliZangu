@@ -18,7 +18,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
 import java.time.Year;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -55,29 +58,22 @@ public class PropertyService {
     }
 
     @Transactional
-    public PropertyMediaResponse attachUploadedMedia(UUID propertyId, MediaUploadResponse uploaded, String mediaType, String caption) {
-        if (!propertyRepository.existsById(propertyId)) {
-            throw new ResourceNotFoundException("Property not found: " + propertyId);
-        }
-        PropertyMedia m = new PropertyMedia();
-        m.setPropertyId(propertyId);
-        m.setCloudinaryId(uploaded.publicId());
-        m.setUrl(uploaded.url());
-        m.setSecureUrl(uploaded.secureUrl());
-        m.setMediaType(mediaType != null ? mediaType : "IMAGE");
-        m.setCaption(caption);
-        m.setSortOrder(0);
-        mediaRepository.save(m);
-        return PropertyMediaResponse.from(m);
-    }
-
-    @Transactional
     public PropertyMediaResponse uploadAndAttach(UUID propertyId, MultipartFile file, String kind, String caption) {
-        MediaUploadResponse uploaded = "video".equalsIgnoreCase(kind)
-                ? mediaService.uploadVideo(file)
-                : mediaService.uploadImage(file);
-        String type = "video".equalsIgnoreCase(kind) ? "VIDEO" : "IMAGE";
-        return attachUploadedMedia(propertyId, uploaded, type, caption);
+        Property property = propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Property not found: " + propertyId));
+        MediaUploadResponse uploaded = mediaService.upload(file, kind);
+        PropertyMedia media = new PropertyMedia();
+        media.setProperty(property);
+        media.setKind(kind != null ? kind : "image");
+        media.setPublicId(uploaded.publicId());
+        media.setUrl(uploaded.url());
+        media.setSecureUrl(uploaded.secureUrl());
+        media.setFormat(uploaded.format());
+        media.setBytes(uploaded.bytes());
+        media.setCaption(caption);
+        media.setSortOrder(0);
+        mediaRepository.save(media);
+        return PropertyMediaResponse.from(media);
     }
 
     @Transactional(readOnly = true)
@@ -97,6 +93,47 @@ public class PropertyService {
         return propertyRepository.findByRegionIgnoreCase(region).stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> toGeoJsonMap() {
+        List<Property> withCoords = propertyRepository.findAll().stream()
+                .filter(p -> p.getLatitude() != null && p.getLongitude() != null)
+                .toList();
+        List<Map<String, Object>> features = new ArrayList<>();
+        for (Property p : withCoords) {
+            Map<String, Object> geometry = new HashMap<>();
+            geometry.put("type", "Point");
+            geometry.put("coordinates", List.of(p.getLongitude(), p.getLatitude()));
+
+            Map<String, Object> props = new HashMap<>();
+            props.put("id", p.getId() != null ? p.getId().toString() : null);
+            props.put("referenceNumber", p.getReferenceNumber());
+            props.put("name", p.getName());
+            props.put("category", p.getCategory() != null ? p.getCategory().name() : null);
+            props.put("status", p.getStatus() != null ? p.getStatus().name() : null);
+            props.put("city", p.getCity());
+            props.put("region", p.getRegion());
+            props.put("district", p.getDistrict());
+            props.put("ward", p.getWard());
+            props.put("street", p.getStreet());
+            props.put("road", p.getRoad());
+            props.put("physicalAddress", p.getPhysicalAddress());
+            String size = p.getSizeValue() != null
+                    ? p.getSizeValue().toPlainString() + " " + nullToEmpty(p.getSizeUnit())
+                    : "";
+            props.put("size", size);
+
+            Map<String, Object> feature = new HashMap<>();
+            feature.put("type", "Feature");
+            feature.put("geometry", geometry);
+            feature.put("properties", props);
+            features.add(feature);
+        }
+        Map<String, Object> collection = new HashMap<>();
+        collection.put("type", "FeatureCollection");
+        collection.put("features", features);
+        return collection;
     }
 
     @Transactional(readOnly = true)
@@ -151,7 +188,7 @@ public class PropertyService {
     }
 
     private static String escape(String s) {
-        return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"");
+        return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\\\"");
     }
 
     private static String nullToEmpty(String s) {
