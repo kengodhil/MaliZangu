@@ -6,23 +6,23 @@
         tabHome: 'Overview', tabProperties: 'Properties', tabTenants: 'Tenants', tabContracts: 'Contracts',
         assetsTitle: 'Assets', loading: 'Loading…', selectAsset: 'Select an asset to see details',
         refreshMap: 'Refresh', noAssets: 'No mapped assets yet. Register a property with coordinates.',
-        noProperties: 'No properties yet. Register one on the left.', noTenants: 'No tenants yet.',
-        noContracts: 'No contracts yet.', savedProperty: 'Property saved', savedTenant: 'Tenant saved', savedContract: 'Contract saved'
+        noProperties: 'No properties yet.', noTenants: 'No tenants yet.', noContracts: 'No contracts yet.',
+        savedProperty: 'Property saved', savedTenant: 'Tenant saved', savedContract: 'Contract saved'
       },
       sw: {
         logout: 'Toka', workspace: 'Nafasi ya kazi', workspaceSub: 'Simamia mali, wapangaji na mikataba mahali pamoja.',
         tabHome: 'Muhtasari', tabProperties: 'Mali', tabTenants: 'Wapangaji', tabContracts: 'Mikataba',
         assetsTitle: 'Mali', loading: 'Inapakia…', selectAsset: 'Chagua mali kuona maelezo',
-        refreshMap: 'Onyesha upya', noAssets: 'Hakuna mali kwenye ramani. Sajili mali na kuratibu.',
-        noProperties: 'Hakuna mali bado.', noTenants: 'Hakuna wapangaji bado.', noContracts: 'Hakuna mikataba bado.',
+        refreshMap: 'Onyesha upya', noAssets: 'Hakuna mali kwenye ramani.', noProperties: 'Hakuna mali bado.',
+        noTenants: 'Hakuna wapangaji bado.', noContracts: 'Hakuna mikataba bado.',
         savedProperty: 'Mali imehifadhiwa', savedTenant: 'Mpangaji amehifadhiwa', savedContract: 'Mkataba umehifadhiwa'
       },
       ru: {
-        logout: 'Выйти', workspace: 'Рабочее пространство', workspaceSub: 'Управляйте объектами, арендаторами и договорами в одном месте.',
+        logout: 'Выйти', workspace: 'Рабочее пространство', workspaceSub: 'Управляйте объектами в одном месте.',
         tabHome: 'Обзор', tabProperties: 'Объекты', tabTenants: 'Арендаторы', tabContracts: 'Договоры',
-        assetsTitle: 'Активы', loading: 'Загрузка…', selectAsset: 'Выберите объект для подробностей',
-        refreshMap: 'Обновить', noAssets: 'Нет объектов на карте. Добавьте объект с координатами.',
-        noProperties: 'Пока нет объектов.', noTenants: 'Пока нет арендаторов.', noContracts: 'Пока нет договоров.',
+        assetsTitle: 'Активы', loading: 'Загрузка…', selectAsset: 'Выберите объект',
+        refreshMap: 'Обновить', noAssets: 'Нет объектов на карте.', noProperties: 'Пока нет объектов.',
+        noTenants: 'Пока нет арендаторов.', noContracts: 'Пока нет договоров.',
         savedProperty: 'Объект сохранён', savedTenant: 'Арендатор сохранён', savedContract: 'Договор сохранён'
       }
     };
@@ -35,9 +35,7 @@
         const k = el.getAttribute('data-i18n');
         if (k && t(k)) el.textContent = t(k);
       });
-      document.querySelectorAll('.lang-switch button').forEach(b => {
-        b.classList.toggle('active', b.dataset.lang === lang);
-      });
+      document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
     }
     document.querySelectorAll('.lang-switch button').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -53,7 +51,7 @@
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem('mz_theme', theme);
       themeToggle.textContent = theme === 'dark' ? '☀' : '◐';
-      if (map && window.L) setTimeout(() => map.invalidateSize(), 80);
+      if (map && map.resize) setTimeout(() => map.resize(), 80);
     }
     applyTheme(localStorage.getItem('mz_theme') || 'light');
     themeToggle.addEventListener('click', () => {
@@ -68,7 +66,7 @@
     function hideMapSkeleton() {
       const sk = document.getElementById('mapSkeleton');
       if (sk) sk.classList.add('is-hidden');
-      if (map) setTimeout(() => map.invalidateSize(), 100);
+      if (map && map.resize) setTimeout(() => map.resize(), 100);
     }
     function showMapSkeleton() {
       const sk = document.getElementById('mapSkeleton');
@@ -86,7 +84,7 @@
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
-        if (btn.dataset.tab === 'home') setTimeout(() => { initMap(); map && map.invalidateSize(); }, 80);
+        if (btn.dataset.tab === 'home') setTimeout(() => { initMap(); map && map.resize && map.resize(); }, 80);
       });
     });
 
@@ -139,8 +137,9 @@
       strip.innerHTML = `<strong>${esc(p.name)}</strong> · ${esc(p.referenceNumber || '')}<br>${esc(loc || '—')} · ${esc(size)} · ${esc(p.status || '')}`;
       const m = markersById[id] || markersById[String(id)];
       if (m && map) {
-        map.setView(m.getLatLng(), Math.max(map.getZoom(), 14));
-        m.openPopup();
+        const ll = m.getLngLat();
+        map.flyTo({ center: [ll.lng, ll.lat], zoom: Math.max(map.getZoom(), 14), essential: true });
+        m.togglePopup();
       }
     }
 
@@ -259,32 +258,23 @@
       } catch (err) { showAlert(alertEl, err.message, 'error'); }
     });
 
-    let map, layer;
+    let map = null;
+    let mapReady = false;
+    const mapMarkers = [];
     const DSM = { lat: -6.7924, lng: 39.2083, zoom: 12 };
+    let mapboxToken = '';
+    let mapboxStyle = 'mapbox://styles/mapbox/streets-v12';
 
-    function initMap() {
-      const el = document.getElementById('mapHome');
-      if (!el || typeof L === 'undefined') return;
-      if (!map) {
-        map = L.map('mapHome', { zoomControl: true }).setView([DSM.lat, DSM.lng], DSM.zoom);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '&copy; OpenStreetMap'
-        }).addTo(map);
-        layer = L.layerGroup().addTo(map);
-      }
-      setTimeout(() => {
-        map.invalidateSize();
-        if (!layer.getLayers().length) map.setView([DSM.lat, DSM.lng], DSM.zoom);
-      }, 150);
-      loadMapMarkers();
+    function clearMapMarkers() {
+      mapMarkers.forEach(m => { try { m.remove(); } catch (_) {} });
+      mapMarkers.length = 0;
+      Object.keys(markersById).forEach(k => delete markersById[k]);
     }
 
-    function plotFeature(lat, lng, p) {
-      if (lat == null || lng == null || Number.isNaN(+lat) || Number.isNaN(+lng)) return null;
+    function buildPopupHtml(p) {
       const loc = [p.street, p.ward, p.district, p.city || p.region].filter(Boolean).join(', ');
       const size = p.size || (p.sizeValue ? `${p.sizeValue} ${p.sizeUnit || 'SQM'}` : '');
-      const html = `
+      return `
         <div class="mz-map-card">
           <div class="ref">${esc(p.referenceNumber || '')}</div>
           <div class="title">${esc(p.name || 'Property')}</div>
@@ -296,20 +286,118 @@
             ${size ? `<span class="tag muted">${esc(size)}</span>` : ''}
           </div>
         </div>`;
-      const marker = L.marker([+lat, +lng]).addTo(layer).bindPopup(html, { maxWidth: 280 });
-      marker.on('click', () => { if (p.id) selectAsset(p.id); });
+    }
+
+    function plotFeature(lat, lng, p) {
+      if (!map || !mapReady) return null;
+      if (lat == null || lng == null || Number.isNaN(+lat) || Number.isNaN(+lng)) return null;
+      const el = document.createElement('div');
+      el.className = 'mz-marker';
+      el.title = p.name || 'Property';
+      const popup = new mapboxgl.Popup({ offset: 18, maxWidth: '280px' }).setHTML(buildPopupHtml(p));
+      const marker = new mapboxgl.Marker({ element: el, anchor: 'bottom' })
+        .setLngLat([+lng, +lat])
+        .setPopup(popup)
+        .addTo(map);
+      el.addEventListener('click', () => { if (p.id) selectAsset(p.id); });
+      mapMarkers.push(marker);
       if (p.id) markersById[p.id] = marker;
       return marker;
     }
 
+    async function loadMapConfig() {
+      try {
+        const res = await API.mapConfig();
+        const cfg = res.data || res || {};
+        mapboxToken = cfg.accessToken || cfg.access_token || '';
+        mapboxStyle = cfg.style || mapboxStyle;
+        if (cfg.center && cfg.center.lat != null) {
+          DSM.lat = +cfg.center.lat;
+          DSM.lng = +cfg.center.lng;
+        }
+        if (cfg.zoom) DSM.zoom = +cfg.zoom;
+        return !!(cfg.enabled && mapboxToken);
+      } catch (e) {
+        console.warn('map-config failed', e);
+        return false;
+      }
+    }
+
+    function showMapMissing(msg) {
+      const pane = document.querySelector('.home-map-pane');
+      if (!pane) return;
+      let box = document.getElementById('mapMissing');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'mapMissing';
+        box.className = 'mz-map-missing';
+        pane.appendChild(box);
+      }
+      box.innerHTML = msg;
+      box.style.display = 'flex';
+      hideMapSkeleton();
+    }
+
+    function hideMapMissing() {
+      const box = document.getElementById('mapMissing');
+      if (box) box.style.display = 'none';
+    }
+
+    async function initMap() {
+      const el = document.getElementById('mapHome');
+      if (!el) return;
+      if (map) {
+        try { map.resize(); } catch (_) {}
+        return;
+      }
+      if (typeof mapboxgl === 'undefined') {
+        showMapMissing('Map library failed to load. Check your network and reload.');
+        return;
+      }
+      const ok = await loadMapConfig();
+      if (!ok || !mapboxToken) {
+        showMapMissing('Mapbox is not configured yet.<br>Set environment variable <code>MAPBOX_ACCESS_TOKEN</code> on Render (public <code>pk.</code> token), then redeploy.');
+        return;
+      }
+      hideMapMissing();
+      mapboxgl.accessToken = mapboxToken;
+      map = new mapboxgl.Map({
+        container: 'mapHome',
+        style: mapboxStyle,
+        center: [DSM.lng, DSM.lat],
+        zoom: DSM.zoom,
+        attributionControl: true
+      });
+      map.addControl(new mapboxgl.NavigationControl({ visualizePitch: false }), 'top-right');
+      map.addControl(new mapboxgl.ScaleControl({ maxWidth: 120 }), 'bottom-left');
+      map.on('load', () => {
+        mapReady = true;
+        hideMapSkeleton();
+        map.resize();
+        loadMapMarkers();
+      });
+      map.on('error', (e) => {
+        console.error('Mapbox error', e);
+        if (e && e.error && String(e.error.message || '').toLowerCase().includes('access token')) {
+          showMapMissing('Invalid Mapbox token. Check <code>MAPBOX_ACCESS_TOKEN</code> on Render.');
+        }
+      });
+      setTimeout(() => { try { map.resize(); } catch (_) {} }, 200);
+    }
+
     async function loadMapMarkers() {
-      if (!map || !layer) return;
+      if (!map) return;
       showMapSkeleton();
       try {
-        layer.clearLayers();
-        Object.keys(markersById).forEach(k => delete markersById[k]);
+        if (!mapReady) {
+          await new Promise(resolve => {
+            if (mapReady) return resolve();
+            map.once('load', resolve);
+            setTimeout(resolve, 4000);
+          });
+        }
+        clearMapMarkers();
         let plotted = 0;
-
         try {
           const geo = await API.geojson();
           const feats = (geo && geo.features) || [];
@@ -318,40 +406,33 @@
             const [lng, lat] = f.geometry.coordinates;
             if (plotFeature(lat, lng, f.properties || {})) plotted++;
           });
-        } catch (e) {
-          console.warn('geojson failed', e);
-        }
+        } catch (e) { console.warn('geojson failed', e); }
 
         if (!plotted && lastAssets && lastAssets.length) {
-          lastAssets.forEach(p => {
-            if (plotFeature(p.latitude, p.longitude, p)) plotted++;
-          });
+          lastAssets.forEach(p => { if (plotFeature(p.latitude, p.longitude, p)) plotted++; });
         }
 
         if (!plotted) {
           try {
             const res = await API.listProperties();
             const list = Array.isArray(res) ? res : (Array.isArray(res && res.data) ? res.data : []);
-            list.forEach(p => {
-              if (plotFeature(p.latitude, p.longitude, p)) plotted++;
-            });
+            list.forEach(p => { if (plotFeature(p.latitude, p.longitude, p)) plotted++; });
             const withCoords = list.filter(p => p.latitude != null && p.longitude != null);
             if (list.length) renderAssetOverview(withCoords.length ? withCoords : list);
-          } catch (e) {
-            console.warn('property fallback failed', e);
-          }
+          } catch (e) { console.warn('property fallback failed', e); }
         }
 
         if (plotted > 0) {
-          const b = L.featureGroup(layer.getLayers()).getBounds();
-          if (b.isValid()) map.fitBounds(b.pad(0.25));
+          const bounds = new mapboxgl.LngLatBounds();
+          mapMarkers.forEach(m => bounds.extend(m.getLngLat()));
+          if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 48, maxZoom: 14 });
         } else {
-          map.setView([DSM.lat, DSM.lng], DSM.zoom);
+          map.flyTo({ center: [DSM.lng, DSM.lat], zoom: DSM.zoom, essential: true });
         }
-        map.invalidateSize();
+        map.resize();
       } catch (err) {
         showAlert(alertEl, err.message, 'error');
-        map.setView([DSM.lat, DSM.lng], DSM.zoom);
+        if (map) map.flyTo({ center: [DSM.lng, DSM.lat], zoom: DSM.zoom });
       } finally {
         hideMapSkeleton();
       }
@@ -363,20 +444,11 @@
       showMapSkeleton();
       try {
         const ok = await API.validateSession();
-        if (!ok) {
-          location.replace('/login.html');
-          return;
-        }
+        if (!ok) { location.replace('/login.html'); return; }
         const userNow = API.getUser();
-        if (userNow) {
-          document.getElementById('userLabel').textContent = userNow.email || userNow.fullName || 'Signed in';
-        }
-        initMap();
-        const results = await Promise.allSettled([
-          loadProperties(),
-          loadTenants(),
-          loadContracts()
-        ]);
+        if (userNow) document.getElementById('userLabel').textContent = userNow.email || userNow.fullName || 'Signed in';
+        await initMap();
+        const results = await Promise.allSettled([loadProperties(), loadTenants(), loadContracts()]);
         results.forEach(r => {
           if (r.status === 'rejected') {
             console.error(r.reason);
@@ -388,7 +460,7 @@
         showAlert(alertEl, err.message || 'Failed to load workspace', 'error');
         const ao = document.getElementById('assetOverview');
         if (ao) ao.innerHTML = `<p class="empty">${esc(err.message || 'Error')}</p>`;
-        try { initMap(); } catch (_) {}
+        try { await initMap(); } catch (_) {}
         hideMapSkeleton();
       } finally {
         setPageLoading(false);
