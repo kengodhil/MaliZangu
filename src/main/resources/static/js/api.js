@@ -105,7 +105,16 @@ const API = {
     fd.append('kind', kind || 'image');
     return this.request('/api/v1/properties/' + propertyId + '/media', { method: 'POST', body: fd });
   },
-  geojson() { return this.request('/api/v1/properties/geojson'); },
+  geojson() {
+    return this.request('/api/v1/properties/geojson').then(data => {
+      if (typeof data === 'string') {
+        try { return JSON.parse(data); } catch { return { type: 'FeatureCollection', features: [] }; }
+      }
+      if (data && data.data && data.data.features) return data.data;
+      if (data && data.features) return data;
+      return data || { type: 'FeatureCollection', features: [] };
+    });
+  },
 
   listTenants() { return this.request('/api/v1/tenants'); },
   createTenant(body) {
