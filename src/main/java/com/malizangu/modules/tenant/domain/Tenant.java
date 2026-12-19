@@ -9,6 +9,8 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Entity
 @Table(name = "tenants")
 @Getter
@@ -45,4 +47,7 @@ public class Tenant extends BaseEntity {
 
     @Column(name = "emergency_contact")
     private String emergencyContact;
+
+    @Column(name = "owner_user_id")
+    private UUID ownerUserId;
 }

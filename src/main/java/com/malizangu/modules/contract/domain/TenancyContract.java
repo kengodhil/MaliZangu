@@ -61,4 +61,7 @@ public class TenancyContract extends BaseEntity {
 
     @Column(name = "document_url", length = 500)
     private String documentUrl;
+
+    @Column(name = "owner_user_id")
+    private UUID ownerUserId;
 }

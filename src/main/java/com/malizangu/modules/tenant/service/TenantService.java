@@ -6,6 +6,7 @@ import com.malizangu.modules.tenant.domain.TenantStatus;
 import com.malizangu.modules.tenant.dto.CreateTenantRequest;
 import com.malizangu.modules.tenant.dto.TenantResponse;
 import com.malizangu.modules.tenant.repository.TenantRepository;
+import com.malizangu.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,10 +19,13 @@ import java.util.UUID;
 public class TenantService {
 
     private final TenantRepository tenantRepository;
+    private final CurrentUserService currentUserService;
 
     @Transactional
     public TenantResponse create(CreateTenantRequest request) {
+        UUID ownerId = currentUserService.requireUserId();
         Tenant t = new Tenant();
+        t.setOwnerUserId(ownerId);
         t.setFullName(request.fullName().trim());
         t.setEmail(request.email());
         t.setPhone(request.phone());
@@ -39,12 +43,16 @@ public class TenantService {
 
     @Transactional(readOnly = true)
     public List<TenantResponse> listAll() {
-        return tenantRepository.findAll().stream().map(TenantResponse::from).toList();
+        UUID ownerId = currentUserService.requireUserId();
+        return tenantRepository.findByOwnerUserIdOrderByCreatedAtDesc(ownerId).stream()
+                .map(TenantResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public TenantResponse get(UUID id) {
-        return TenantResponse.from(tenantRepository.findById(id)
+        UUID ownerId = currentUserService.requireUserId();
+        return TenantResponse.from(tenantRepository.findByIdAndOwnerUserId(id, ownerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Tenant not found: " + id)));
     }
 }

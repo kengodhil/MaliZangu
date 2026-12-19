@@ -8,6 +8,7 @@ import com.malizangu.modules.contract.dto.CreateContractRequest;
 import com.malizangu.modules.contract.repository.TenancyContractRepository;
 import com.malizangu.modules.property.repository.PropertyRepository;
 import com.malizangu.modules.tenant.repository.TenantRepository;
+import com.malizangu.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,60 +25,74 @@ public class ContractService {
     private final TenancyContractRepository contractRepository;
     private final TenantRepository tenantRepository;
     private final PropertyRepository propertyRepository;
+    private final CurrentUserService currentUserService;
 
     @Transactional
     public ContractResponse create(CreateContractRequest request) {
-        if (!tenantRepository.existsById(request.tenantId())) {
-            throw new ResourceNotFoundException("Tenant not found: " + request.tenantId());
+        UUID ownerId = currentUserService.requireUserId();
+        UUID tenantId = request.tenantId();
+        UUID propertyId = request.propertyId();
+
+        if (!tenantRepository.existsByIdAndOwnerUserId(tenantId, ownerId)) {
+            throw new ResourceNotFoundException("Tenant not found");
         }
-        if (!propertyRepository.existsById(request.propertyId())) {
-            throw new ResourceNotFoundException("Property not found: " + request.propertyId());
+        if (!propertyRepository.existsByIdAndOwnerUserId(propertyId, ownerId)) {
+            throw new ResourceNotFoundException("Property not found");
         }
 
         TenancyContract c = new TenancyContract();
-        c.setContractReference(generateRef());
-        c.setTenantId(request.tenantId());
-        c.setPropertyId(request.propertyId());
-        c.setUnitId(request.unitId());
+        c.setOwnerUserId(ownerId);
+        c.setContractReference(generateReference());
+        c.setTenantId(tenantId);
+        c.setPropertyId(propertyId);
+        if (request.unitId() != null) {
+            c.setUnitId(request.unitId());
+        }
         c.setStartDate(request.startDate());
         c.setEndDate(request.endDate());
         c.setMonthlyRent(request.monthlyRent());
         c.setSecurityDeposit(request.securityDeposit());
         c.setCurrency(request.currency() != null ? request.currency() : "TZS");
-        c.setPaymentFrequency(request.paymentFrequency() != null ? request.paymentFrequency() : "MONTHLY");
+        if (request.paymentFrequency() != null) {
+            c.setPaymentFrequency(request.paymentFrequency());
+        }
         c.setTermsSummary(request.termsSummary());
-        c.setDocumentPublicId(request.documentPublicId());
-        c.setDocumentUrl(request.documentUrl());
         c.setStatus(ContractStatus.ACTIVE);
         contractRepository.save(c);
         return ContractResponse.from(c);
     }
 
-    @Transactional
-    public ContractResponse attachDocument(UUID contractId, String publicId, String url) {
-        TenancyContract c = contractRepository.findById(contractId)
-                .orElseThrow(() -> new ResourceNotFoundException("Contract not found: " + contractId));
-        c.setDocumentPublicId(publicId);
-        c.setDocumentUrl(url);
-        return ContractResponse.from(c);
-    }
-
     @Transactional(readOnly = true)
     public List<ContractResponse> listAll() {
-        return contractRepository.findAll().stream().map(ContractResponse::from).toList();
+        UUID ownerId = currentUserService.requireUserId();
+        return contractRepository.findByOwnerUserIdOrderByCreatedAtDesc(ownerId).stream()
+                .map(ContractResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public ContractResponse get(UUID id) {
-        return ContractResponse.from(contractRepository.findById(id)
+        UUID ownerId = currentUserService.requireUserId();
+        return ContractResponse.from(contractRepository.findByIdAndOwnerUserId(id, ownerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Contract not found: " + id)));
     }
 
-    private String generateRef() {
+    @Transactional
+    public ContractResponse attachDocument(UUID contractId, String publicId, String secureUrl) {
+        UUID ownerId = currentUserService.requireUserId();
+        TenancyContract c = contractRepository.findByIdAndOwnerUserId(contractId, ownerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Contract not found: " + contractId));
+        c.setDocumentPublicId(publicId);
+        c.setDocumentUrl(secureUrl);
+        contractRepository.save(c);
+        return ContractResponse.from(c);
+    }
+
+    private String generateReference() {
         String candidate;
         do {
             int n = ThreadLocalRandom.current().nextInt(100000, 999999);
-            candidate = "CTR-" + Year.now().getValue() + "-" + n;
+            candidate = "CT-" + Year.now().getValue() + "-" + n;
         } while (contractRepository.existsByContractReference(candidate));
         return candidate;
     }
