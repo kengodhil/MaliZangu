@@ -1,5 +1,5 @@
 # Multi-stage build optimized for Render
-# cache-bust: 2026-12-19-dsm-map-fix
+# cache-bust: 2026-12-20-mapbox-gl
 FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 
