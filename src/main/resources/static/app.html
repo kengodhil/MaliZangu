@@ -6,7 +6,7 @@
   <title>Dashboard — Mali Zangu</title>
   <link rel="stylesheet" href="/css/app.css" />
   <link rel="stylesheet" href="/css/dashboard.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.css" rel="stylesheet" />
 </head>
 <body class="app-shell">
   <nav class="nav">
@@ -45,8 +45,6 @@
           </div>
           <div class="home-list-body" id="assetOverview">
             <div id="assetSkeleton" class="skeleton-list" aria-hidden="true">
-              <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
-              <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
               <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
               <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
               <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
@@ -131,12 +129,7 @@
         </div>
         <div class="card">
           <h2 data-i18n="yourProperties">Your properties</h2>
-          <div id="propertyList">
-            <div class="skeleton-list" data-skeleton>
-              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
-              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
-            </div>
-          </div>
+          <div id="propertyList"><div class="skeleton-list" data-skeleton><div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div></div></div>
         </div>
       </div>
     </section>
@@ -167,11 +160,7 @@
         </div>
         <div class="card">
           <h2 data-i18n="tenants">Tenants</h2>
-          <div id="tenantList">
-            <div class="skeleton-list" data-skeleton>
-              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
-            </div>
-          </div>
+          <div id="tenantList"><div class="skeleton-list" data-skeleton><div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div></div></div>
         </div>
       </div>
     </section>
@@ -182,14 +171,8 @@
           <h2 data-i18n="newContract">New contract</h2>
           <form id="contractForm">
             <div class="grid-2">
-              <div>
-                <label data-i18n="tenant">Tenant *</label>
-                <select name="tenantId" id="contractTenant" required></select>
-              </div>
-              <div>
-                <label data-i18n="property">Property *</label>
-                <select name="propertyId" id="contractProperty" required></select>
-              </div>
+              <div><label data-i18n="tenant">Tenant *</label><select name="tenantId" id="contractTenant" required></select></div>
+              <div><label data-i18n="property">Property *</label><select name="propertyId" id="contractProperty" required></select></div>
               <div><label data-i18n="startDate">Start date *</label><input type="date" name="startDate" required /></div>
               <div><label data-i18n="endDate">End date</label><input type="date" name="endDate" /></div>
               <div><label data-i18n="monthlyRent">Monthly rent (TZS) *</label><input type="number" name="monthlyRent" step="0.01" required /></div>
@@ -204,17 +187,13 @@
         </div>
         <div class="card">
           <h2 data-i18n="contracts">Contracts</h2>
-          <div id="contractList">
-            <div class="skeleton-list" data-skeleton>
-              <div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text sm"></div></div>
-            </div>
-          </div>
+          <div id="contractList"><div class="skeleton-list" data-skeleton><div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div></div></div>
         </div>
       </div>
     </section>
   </main>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/app-dashboard.js"></script>
 </body>
