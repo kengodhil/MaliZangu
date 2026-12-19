@@ -105,6 +105,7 @@ const API = {
     fd.append('kind', kind || 'image');
     return this.request('/api/v1/properties/' + propertyId + '/media', { method: 'POST', body: fd });
   },
+  mapConfig() { return this.request('/api/v1/system/map-config'); },
   geojson() {
     return this.request('/api/v1/properties/geojson').then(data => {
       if (typeof data === 'string') {
