@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -50,8 +52,8 @@ public class PropertyController {
 
     @GetMapping(value = "/geojson", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "GeoJSON FeatureCollection of properties with coordinates")
-    public String geoJson() {
-        return propertyService.toGeoJsonFeatureCollection();
+    public ResponseEntity<Map<String, Object>> geoJson() {
+        return ResponseEntity.ok(propertyService.toGeoJsonMap());
     }
 
     @GetMapping("/{id}")
