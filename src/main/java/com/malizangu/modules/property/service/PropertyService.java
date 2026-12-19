@@ -11,6 +11,7 @@ import com.malizangu.modules.property.dto.PropertyMediaResponse;
 import com.malizangu.modules.property.dto.PropertyResponse;
 import com.malizangu.modules.property.repository.PropertyMediaRepository;
 import com.malizangu.modules.property.repository.PropertyRepository;
+import com.malizangu.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,10 +33,13 @@ public class PropertyService {
     private final PropertyRepository propertyRepository;
     private final PropertyMediaRepository mediaRepository;
     private final CloudinaryMediaService mediaService;
+    private final CurrentUserService currentUserService;
 
     @Transactional
     public PropertyResponse create(CreatePropertyRequest request) {
+        UUID ownerId = currentUserService.requireUserId();
         Property property = new Property();
+        property.setOwnerUserId(ownerId);
         property.setReferenceNumber(generateReference());
         property.setName(request.name().trim());
         property.setDescription(request.description());
@@ -59,9 +63,7 @@ public class PropertyService {
 
     @Transactional
     public PropertyMediaResponse attachUploadedMedia(UUID propertyId, MediaUploadResponse uploaded, String mediaType, String caption) {
-        if (!propertyRepository.existsById(propertyId)) {
-            throw new ResourceNotFoundException("Property not found: " + propertyId);
-        }
+        requireOwnedProperty(propertyId);
         PropertyMedia m = new PropertyMedia();
         m.setPropertyId(propertyId);
         m.setCloudinaryId(uploaded.publicId());
@@ -85,26 +87,29 @@ public class PropertyService {
 
     @Transactional(readOnly = true)
     public List<PropertyResponse> listAll() {
-        return propertyRepository.findAll().stream().map(this::toResponse).toList();
+        UUID ownerId = currentUserService.requireUserId();
+        return propertyRepository.findByOwnerUserIdOrderByCreatedAtDesc(ownerId).stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public PropertyResponse getById(UUID id) {
-        Property property = propertyRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Property not found: " + id));
-        return toResponse(property);
+        return toResponse(requireOwnedProperty(id));
     }
 
     @Transactional(readOnly = true)
     public List<PropertyResponse> listByRegion(String region) {
-        return propertyRepository.findByRegionIgnoreCase(region).stream()
+        UUID ownerId = currentUserService.requireUserId();
+        return propertyRepository.findByOwnerUserIdAndRegionIgnoreCase(ownerId, region).stream()
                 .map(this::toResponse)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public Map<String, Object> toGeoJsonMap() {
-        List<Property> withCoords = propertyRepository.findAll().stream()
+        UUID ownerId = currentUserService.requireUserId();
+        List<Property> withCoords = propertyRepository.findByOwnerUserIdOrderByCreatedAtDesc(ownerId).stream()
                 .filter(p -> p.getLatitude() != null && p.getLongitude() != null)
                 .toList();
         List<Map<String, Object>> features = new ArrayList<>();
@@ -143,40 +148,10 @@ public class PropertyService {
         return collection;
     }
 
-    @Transactional(readOnly = true)
-    public String toGeoJsonFeatureCollection() {
-        List<Property> withCoords = propertyRepository.findAll().stream()
-                .filter(p -> p.getLatitude() != null && p.getLongitude() != null)
-                .toList();
-
-        StringBuilder features = new StringBuilder();
-        for (int i = 0; i < withCoords.size(); i++) {
-            Property p = withCoords.get(i);
-            if (i > 0) features.append(',');
-            String size = p.getSizeValue() != null
-                    ? p.getSizeValue().toPlainString() + " " + nullToEmpty(p.getSizeUnit())
-                    : "";
-            features.append("""
-                    {"type":"Feature","geometry":{"type":"Point","coordinates":[%s,%s]},"properties":{"id":"%s","referenceNumber":"%s","name":"%s","category":"%s","status":"%s","city":"%s","region":"%s","district":"%s","ward":"%s","street":"%s","road":"%s","physicalAddress":"%s","size":"%s"}}
-                    """.formatted(
-                    p.getLongitude(),
-                    p.getLatitude(),
-                    p.getId(),
-                    escape(p.getReferenceNumber()),
-                    escape(p.getName()),
-                    p.getCategory(),
-                    p.getStatus(),
-                    escape(nullToEmpty(p.getCity())),
-                    escape(nullToEmpty(p.getRegion())),
-                    escape(nullToEmpty(p.getDistrict())),
-                    escape(nullToEmpty(p.getWard())),
-                    escape(nullToEmpty(p.getStreet())),
-                    escape(nullToEmpty(p.getRoad())),
-                    escape(nullToEmpty(p.getPhysicalAddress())),
-                    escape(size)
-            ).trim());
-        }
-        return "{\"type\":\"FeatureCollection\",\"features\":[" + features + "]}";
+    private Property requireOwnedProperty(UUID id) {
+        UUID ownerId = currentUserService.requireUserId();
+        return propertyRepository.findByIdAndOwnerUserId(id, ownerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Property not found: " + id));
     }
 
     private PropertyResponse toResponse(Property p) {
@@ -192,10 +167,6 @@ public class PropertyService {
             candidate = "MZ-" + Year.now().getValue() + "-" + n;
         } while (propertyRepository.existsByReferenceNumber(candidate));
         return candidate;
-    }
-
-    private static String escape(String s) {
-        return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     private static String nullToEmpty(String s) {
