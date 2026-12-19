@@ -11,6 +11,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "properties")
@@ -67,4 +68,8 @@ public class Property extends BaseEntity {
 
     @Column(name = "registered_at", nullable = false)
     private Instant registeredAt = Instant.now();
+
+    /** Account that owns this asset — isolation key for multi-user SaaS. */
+    @Column(name = "owner_user_id")
+    private UUID ownerUserId;
 }
