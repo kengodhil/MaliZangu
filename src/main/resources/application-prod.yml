@@ -17,3 +17,8 @@ server:
   error:
     include-message: never
     include-binding-errors: never
+
+malizangu:
+  mapbox:
+    access-token: ${MAPBOX_ACCESS_TOKEN:}
+    style: ${MAPBOX_STYLE:mapbox://styles/mapbox/streets-v12}
