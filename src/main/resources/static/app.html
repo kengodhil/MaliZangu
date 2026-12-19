@@ -25,7 +25,7 @@
 
   <main class="container" style="max-width:1400px">
     <h1 class="page-title" data-i18n="workspace">Portfolio workspace</h1>
-    <p class="page-sub" data-i18n="workspaceSub">Manage your properties, tenants, and contracts in one place.</p>
+    <p class="page-sub" data-i18n="workspaceSub">Your private properties, tenants, and contracts.</p>
     <div id="alert" class="alert"></div>
     <div id="pageLoadingBar" class="page-loading-bar" aria-hidden="true"><span></span></div>
 
@@ -34,20 +34,19 @@
       <button type="button" class="tab" data-tab="properties" data-i18n="tabProperties">Properties</button>
       <button type="button" class="tab" data-tab="tenants" data-i18n="tabTenants">Tenants</button>
       <button type="button" class="tab" data-tab="contracts" data-i18n="tabContracts">Contracts</button>
+      <button type="button" class="tab" data-tab="profile" data-i18n="tabProfile">Profile</button>
     </div>
 
     <section id="panel-home" class="panel active">
       <div class="home-split">
         <aside class="home-list-pane">
           <div class="home-list-head">
-            <h2 data-i18n="assetsTitle">Assets</h2>
+            <h2 data-i18n="assetsTitle">Your assets</h2>
             <span class="chip" id="assetCount">0</span>
           </div>
           <div class="home-list-body" id="assetOverview">
             <div id="assetSkeleton" class="skeleton-list" aria-hidden="true">
-              <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
-              <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
-              <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div><div class="skeleton skeleton-chip"></div></div></div>
+              <div class="skeleton-row"><div class="skeleton-col"><div class="skeleton skeleton-text lg"></div><div class="skeleton skeleton-text sm"></div></div></div>
             </div>
           </div>
           <div class="detail-strip" id="selectedDetail">
@@ -70,66 +69,49 @@
           <h2 data-i18n="registerProperty">Register property</h2>
           <form id="propertyForm">
             <div class="grid-2">
-              <div>
-                <label data-i18n="name">Name *</label>
-                <input name="name" required placeholder="Mikocheni Apartments" />
-              </div>
+              <div><label data-i18n="name">Name *</label><input name="name" required /></div>
               <div>
                 <label data-i18n="category">Category *</label>
                 <select name="category" required>
                   <option value="APARTMENT_BUILDING">Apartment building</option>
                   <option value="RESIDENTIAL">Residential</option>
                   <option value="COMMERCIAL">Commercial</option>
-                  <option value="INDUSTRIAL">Industrial</option>
-                  <option value="MIXED_USE">Mixed use</option>
                   <option value="LAND">Land</option>
-                  <option value="OFFICE">Office</option>
-                  <option value="SHOPPING_COMPLEX">Shopping complex</option>
                   <option value="OTHER">Other</option>
                 </select>
               </div>
             </div>
             <label data-i18n="description">Description</label>
             <textarea name="description"></textarea>
-            <h3 data-i18n="locationHierarchy">Location hierarchy</h3>
+            <h3 data-i18n="locationHierarchy">Location</h3>
             <div class="grid-3">
-              <div><label data-i18n="city">City</label><input name="city" placeholder="Dar es Salaam" /></div>
-              <div><label data-i18n="region">Region</label><input name="region" placeholder="Dar es Salaam" /></div>
-              <div><label data-i18n="district">District</label><input name="district" placeholder="Kinondoni" /></div>
-              <div><label data-i18n="ward">Ward</label><input name="ward" placeholder="Mikocheni" /></div>
-              <div><label data-i18n="street">Street</label><input name="street" /></div>
-              <div><label data-i18n="road">Road</label><input name="road" /></div>
+              <div><label>City</label><input name="city" placeholder="Dar es Salaam" /></div>
+              <div><label>Region</label><input name="region" /></div>
+              <div><label>District</label><input name="district" /></div>
+              <div><label>Ward</label><input name="ward" /></div>
+              <div><label>Street</label><input name="street" /></div>
+              <div><label>Road</label><input name="road" /></div>
             </div>
-            <label data-i18n="physicalAddress">Physical address</label>
+            <label>Physical address</label>
             <input name="physicalAddress" />
             <div class="grid-2">
-              <div><label data-i18n="latitude">Latitude</label><input name="latitude" type="number" step="any" placeholder="-6.7924" /></div>
-              <div><label data-i18n="longitude">Longitude</label><input name="longitude" type="number" step="any" placeholder="39.2083" /></div>
+              <div><label>Latitude</label><input name="latitude" type="number" step="any" placeholder="-6.7924" /></div>
+              <div><label>Longitude</label><input name="longitude" type="number" step="any" placeholder="39.2083" /></div>
             </div>
-            <h3 data-i18n="measurement">Measurement</h3>
             <div class="grid-2">
-              <div><label data-i18n="sizeValue">Size value</label><input name="sizeValue" type="number" step="0.01" /></div>
-              <div>
-                <label data-i18n="sizeUnit">Size unit</label>
-                <select name="sizeUnit">
-                  <option value="SQM">SQM</option>
-                  <option value="ACRE">Acre</option>
-                  <option value="HA">Hectare</option>
-                  <option value="SQFT">SQFT</option>
-                </select>
-              </div>
+              <div><label>Size</label><input name="sizeValue" type="number" step="0.01" /></div>
+              <div><label>Unit</label><select name="sizeUnit"><option value="SQM">SQM</option><option value="ACRE">Acre</option></select></div>
             </div>
-            <h3 data-i18n="media">Media</h3>
             <div class="grid-2">
-              <div><label data-i18n="pictures">Pictures</label><input type="file" id="propImages" accept="image/*" multiple /></div>
-              <div><label data-i18n="video">Video</label><input type="file" id="propVideo" accept="video/*" /></div>
+              <div><label>Pictures</label><input type="file" id="propImages" accept="image/*" multiple /></div>
+              <div><label>Video</label><input type="file" id="propVideo" accept="video/*" /></div>
             </div>
-            <button class="btn btn-primary" type="submit" data-i18n="saveProperty">Save property</button>
+            <button class="btn btn-primary" type="submit">Save property</button>
           </form>
         </div>
         <div class="card">
-          <h2 data-i18n="yourProperties">Your properties</h2>
-          <div id="propertyList"><div class="skeleton-list" data-skeleton><div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div></div></div>
+          <h2>Your properties</h2>
+          <div id="propertyList"><p class="empty">Loading…</p></div>
         </div>
       </div>
     </section>
@@ -137,30 +119,28 @@
     <section id="panel-tenants" class="panel">
       <div class="stack-cards split">
         <div class="card">
-          <h2 data-i18n="addTenant">Add tenant</h2>
+          <h2>Add tenant</h2>
           <form id="tenantForm">
             <div class="grid-2">
-              <div><label data-i18n="fullName">Full name *</label><input name="fullName" required /></div>
-              <div><label data-i18n="email">Email</label><input type="email" name="email" /></div>
-              <div><label data-i18n="phone">Phone</label><input name="phone" /></div>
-              <div><label data-i18n="idType">ID type</label><input name="idType" /></div>
-              <div><label data-i18n="idNumber">ID number</label><input name="idNumber" /></div>
-              <div><label data-i18n="emergencyContact">Emergency contact</label><input name="emergencyContact" /></div>
+              <div><label>Full name *</label><input name="fullName" required /></div>
+              <div><label>Email</label><input type="email" name="email" /></div>
+              <div><label>Phone</label><input name="phone" /></div>
+              <div><label>ID type</label><input name="idType" /></div>
+              <div><label>ID number</label><input name="idNumber" /></div>
+              <div><label>Emergency contact</label><input name="emergencyContact" /></div>
             </div>
-            <label data-i18n="address">Address</label>
-            <input name="address" />
+            <label>Address</label><input name="address" />
             <div class="grid-2">
-              <div><label data-i18n="city">City</label><input name="city" /></div>
-              <div><label data-i18n="region">Region</label><input name="region" /></div>
+              <div><label>City</label><input name="city" /></div>
+              <div><label>Region</label><input name="region" /></div>
             </div>
-            <label data-i18n="notes">Notes</label>
-            <textarea name="notes"></textarea>
-            <button class="btn btn-primary" type="submit" data-i18n="saveTenant">Save tenant</button>
+            <label>Notes</label><textarea name="notes"></textarea>
+            <button class="btn btn-primary" type="submit">Save tenant</button>
           </form>
         </div>
         <div class="card">
-          <h2 data-i18n="tenants">Tenants</h2>
-          <div id="tenantList"><div class="skeleton-list" data-skeleton><div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div></div></div>
+          <h2>Your tenants</h2>
+          <div id="tenantList"><p class="empty">Loading…</p></div>
         </div>
       </div>
     </section>
@@ -168,26 +148,45 @@
     <section id="panel-contracts" class="panel">
       <div class="stack-cards split">
         <div class="card">
-          <h2 data-i18n="newContract">New contract</h2>
+          <h2>New contract</h2>
           <form id="contractForm">
             <div class="grid-2">
-              <div><label data-i18n="tenant">Tenant *</label><select name="tenantId" id="contractTenant" required></select></div>
-              <div><label data-i18n="property">Property *</label><select name="propertyId" id="contractProperty" required></select></div>
-              <div><label data-i18n="startDate">Start date *</label><input type="date" name="startDate" required /></div>
-              <div><label data-i18n="endDate">End date</label><input type="date" name="endDate" /></div>
-              <div><label data-i18n="monthlyRent">Monthly rent (TZS) *</label><input type="number" name="monthlyRent" step="0.01" required /></div>
-              <div><label data-i18n="deposit">Security deposit</label><input type="number" name="securityDeposit" step="0.01" /></div>
+              <div><label>Tenant *</label><select name="tenantId" id="contractTenant" required></select></div>
+              <div><label>Property *</label><select name="propertyId" id="contractProperty" required></select></div>
+              <div><label>Start *</label><input type="date" name="startDate" required /></div>
+              <div><label>End</label><input type="date" name="endDate" /></div>
+              <div><label>Monthly rent *</label><input type="number" name="monthlyRent" step="0.01" required /></div>
+              <div><label>Deposit</label><input type="number" name="securityDeposit" step="0.01" /></div>
             </div>
-            <label data-i18n="terms">Terms summary</label>
-            <textarea name="termsSummary"></textarea>
-            <label data-i18n="signedDoc">Signed document</label>
-            <input type="file" id="contractFile" accept=".pdf,image/*" />
-            <button class="btn btn-primary" type="submit" data-i18n="saveContract">Save contract</button>
+            <label>Terms</label><textarea name="termsSummary"></textarea>
+            <label>Document</label><input type="file" id="contractFile" accept=".pdf,image/*" />
+            <button class="btn btn-primary" type="submit">Save contract</button>
           </form>
         </div>
         <div class="card">
-          <h2 data-i18n="contracts">Contracts</h2>
-          <div id="contractList"><div class="skeleton-list" data-skeleton><div class="skeleton-card"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div></div></div>
+          <h2>Your contracts</h2>
+          <div id="contractList"><p class="empty">Loading…</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-profile" class="panel">
+      <div class="stack-cards" style="max-width:560px">
+        <div class="card">
+          <h2>Your profile</h2>
+          <p class="muted" style="margin-top:-0.5rem;margin-bottom:1rem">
+            Account details for this workspace. Properties, tenants and contracts are private to you.
+          </p>
+          <div id="profileView"><p class="empty">Loading…</p></div>
+          <form id="profileForm" style="margin-top:1rem">
+            <label>Full name</label>
+            <input name="fullName" id="profileFullName" required />
+            <label>Phone</label>
+            <input name="phone" id="profilePhone" />
+            <label>Email</label>
+            <input id="profileEmail" disabled />
+            <button class="btn btn-primary" type="submit">Save profile</button>
+          </form>
         </div>
       </div>
     </section>
