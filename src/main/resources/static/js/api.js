@@ -91,6 +91,9 @@ const API = {
     return this.request('/api/v1/auth/login', { method: 'POST', body: JSON.stringify(body) });
   },
   me() { return this.request('/api/v1/auth/me'); },
+  updateProfile(body) {
+    return this.request('/api/v1/auth/me', { method: 'PUT', body: JSON.stringify(body) });
+  },
 
   listProperties(region) {
     const q = region ? ('?region=' + encodeURIComponent(region)) : '';
